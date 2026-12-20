@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file messwerk/v1/meter.proto.
  */
 export const file_messwerk_v1_meter: GenFile = /*@__PURE__*/
-  fileDesc("ChdtZXNzd2Vyay92MS9tZXRlci5wcm90bxILbWVzc3dlcmsudjEi1gEKDE1ldGVyUmVhZGluZxImCgJhdBgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZnVuY3Rpb24YAiABKA4yGi5tZXNzd2Vyay52MS5NZXRlckZ1bmN0aW9uEgwKBHRleHQYAyABKAkSDAoEdW5pdBgEIAEoCRINCgV2YWx1ZRgFIAEoARIQCghvdmVybG9hZBgGIAEoCBINCgVyYW5nZRgHIAEoCRISCgphdXRvX3JhbmdlGAggASgIEhAKCHJlbGF0aXZlGAkgASgIIisKC01ldGVyUG9pbnRzEg0KBWF0X21zGAEgAygDEg0KBXZhbHVlGAIgAygBIkkKCU1ldGVyTW9kZRIsCghmdW5jdGlvbhgBIAEoDjIaLm1lc3N3ZXJrLnYxLk1ldGVyRnVuY3Rpb24SDgoGcmFuZ2VzGAIgAygJIhMKEVdhdGNoTWV0ZXJSZXF1ZXN0IvcBChJXYXRjaE1ldGVyUmVzcG9uc2USJwoFc3RhdGUYASABKA4yGC5tZXNzd2Vyay52MS5EZXZpY2VTdGF0ZRIPCgdwcm9ibGVtGAIgASgJEioKB3JlYWRpbmcYAyABKAsyGS5tZXNzd2Vyay52MS5NZXRlclJlYWRpbmcSKQoHaGlzdG9yeRgEIAEoCzIYLm1lc3N3ZXJrLnYxLk1ldGVyUG9pbnRzEiUKBW1vZGVzGAUgAygLMhYubWVzc3dlcmsudjEuTWV0ZXJNb2RlEikKCXJlY29yZGluZxgGIAEoCzIWLm1lc3N3ZXJrLnYxLlJlY29yZGluZyJVChZTZWxlY3RNZXRlck1vZGVSZXF1ZXN0EiwKCGZ1bmN0aW9uGAEgASgOMhoubWVzc3dlcmsudjEuTWV0ZXJGdW5jdGlvbhINCgVyYW5nZRgCIAEoCSIZChdTZWxlY3RNZXRlck1vZGVSZXNwb25zZSIrChdTZXRNZXRlclJlbGF0aXZlUmVxdWVzdBIQCghyZWxhdGl2ZRgBIAEoCCIaChhTZXRNZXRlclJlbGF0aXZlUmVzcG9uc2Ui/gEKCVJlY29yZGluZxIKCgJpZBgBIAEoCRIPCgd2ZXJzaW9uGAIgASgDEgwKBG5hbWUYAyABKAkSLAoIZnVuY3Rpb24YBCABKA4yGi5tZXNzd2Vyay52MS5NZXRlckZ1bmN0aW9uEioKBXN0YXRlGAUgASgOMhsubWVzc3dlcmsudjEuUmVjb3JkaW5nU3RhdGUSLgoKc3RhcnRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZW5kZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg4KBnBvaW50cxgIIAEoAyIlChVTdGFydFJlY29yZGluZ1JlcXVlc3QSDAoEbmFtZRgBIAEoCSJDChZTdGFydFJlY29yZGluZ1Jlc3BvbnNlEikKCXJlY29yZGluZxgBIAEoCzIWLm1lc3N3ZXJrLnYxLlJlY29yZGluZyIiChRTdG9wUmVjb3JkaW5nUmVxdWVzdBIKCgJpZBgBIAEoCSJCChVTdG9wUmVjb3JkaW5nUmVzcG9uc2USKQoJcmVjb3JkaW5nGAEgASgLMhYubWVzc3dlcmsudjEuUmVjb3JkaW5nIkMKFlJlbmFtZVJlY29yZGluZ1JlcXVlc3QSCgoCaWQYASABKAkSDwoHdmVyc2lvbhgCIAEoAxIMCgRuYW1lGAMgASgJIkQKF1JlbmFtZVJlY29yZGluZ1Jlc3BvbnNlEikKCXJlY29yZGluZxgBIAEoCzIWLm1lc3N3ZXJrLnYxLlJlY29yZGluZyI1ChZEZWxldGVSZWNvcmRpbmdSZXF1ZXN0EgoKAmlkGAEgASgJEg8KB3ZlcnNpb24YAiABKAMiGQoXRGVsZXRlUmVjb3JkaW5nUmVzcG9uc2UiPgoVTGlzdFJlY29yZGluZ3NSZXF1ZXN0EhEKCXBhZ2Vfc2l6ZRgBIAEoBRISCgpwYWdlX3Rva2VuGAIgASgJIl0KFkxpc3RSZWNvcmRpbmdzUmVzcG9uc2USKgoKcmVjb3JkaW5ncxgBIAMoCzIWLm1lc3N3ZXJrLnYxLlJlY29yZGluZxIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiIQoTR2V0UmVjb3JkaW5nUmVxdWVzdBIKCgJpZBgBIAEoCSJrChRHZXRSZWNvcmRpbmdSZXNwb25zZRIpCglyZWNvcmRpbmcYASABKAsyFi5tZXNzd2Vyay52MS5SZWNvcmRpbmcSKAoGcG9pbnRzGAIgASgLMhgubWVzc3dlcmsudjEuTWV0ZXJQb2ludHMq7gIKDU1ldGVyRnVuY3Rpb24SHgoaTUVURVJfRlVOQ1RJT05fVU5TUEVDSUZJRUQQABIaChZNRVRFUl9GVU5DVElPTl9WT0xUX0RDEAESGgoWTUVURVJfRlVOQ1RJT05fVk9MVF9BQxACEh4KGk1FVEVSX0ZVTkNUSU9OX01JTExJQU1QX0RDEAMSHgoaTUVURVJfRlVOQ1RJT05fTUlMTElBTVBfQUMQBBIZChVNRVRFUl9GVU5DVElPTl9BTVBfREMQBRIZChVNRVRFUl9GVU5DVElPTl9BTVBfQUMQBhIWChJNRVRFUl9GVU5DVElPTl9PSE0QBxIdChlNRVRFUl9GVU5DVElPTl9DT05USU5VSVRZEAgSGAoUTUVURVJfRlVOQ1RJT05fRElPREUQCRIeChpNRVRFUl9GVU5DVElPTl9DQVBBQ0lUQU5DRRAKEh4KGk1FVEVSX0ZVTkNUSU9OX1RFTVBFUkFUVVJFEAsqjQEKDlJlY29yZGluZ1N0YXRlEh8KG1JFQ09SRElOR19TVEFURV9VTlNQRUNJRklFRBAAEhsKF1JFQ09SRElOR19TVEFURV9SVU5OSU5HEAESHAoYUkVDT1JESU5HX1NUQVRFX0ZJTklTSEVEEAISHwobUkVDT1JESU5HX1NUQVRFX0lOVEVSUlVQVEVEEAMyvQYKDE1ldGVyU2VydmljZRJPCgpXYXRjaE1ldGVyEh4ubWVzc3dlcmsudjEuV2F0Y2hNZXRlclJlcXVlc3QaHy5tZXNzd2Vyay52MS5XYXRjaE1ldGVyUmVzcG9uc2UwARJcCg9TZWxlY3RNZXRlck1vZGUSIy5tZXNzd2Vyay52MS5TZWxlY3RNZXRlck1vZGVSZXF1ZXN0GiQubWVzc3dlcmsudjEuU2VsZWN0TWV0ZXJNb2RlUmVzcG9uc2USXwoQU2V0TWV0ZXJSZWxhdGl2ZRIkLm1lc3N3ZXJrLnYxLlNldE1ldGVyUmVsYXRpdmVSZXF1ZXN0GiUubWVzc3dlcmsudjEuU2V0TWV0ZXJSZWxhdGl2ZVJlc3BvbnNlElkKDlN0YXJ0UmVjb3JkaW5nEiIubWVzc3dlcmsudjEuU3RhcnRSZWNvcmRpbmdSZXF1ZXN0GiMubWVzc3dlcmsudjEuU3RhcnRSZWNvcmRpbmdSZXNwb25zZRJWCg1TdG9wUmVjb3JkaW5nEiEubWVzc3dlcmsudjEuU3RvcFJlY29yZGluZ1JlcXVlc3QaIi5tZXNzd2Vyay52MS5TdG9wUmVjb3JkaW5nUmVzcG9uc2USXAoPUmVuYW1lUmVjb3JkaW5nEiMubWVzc3dlcmsudjEuUmVuYW1lUmVjb3JkaW5nUmVxdWVzdBokLm1lc3N3ZXJrLnYxLlJlbmFtZVJlY29yZGluZ1Jlc3BvbnNlElwKD0RlbGV0ZVJlY29yZGluZxIjLm1lc3N3ZXJrLnYxLkRlbGV0ZVJlY29yZGluZ1JlcXVlc3QaJC5tZXNzd2Vyay52MS5EZWxldGVSZWNvcmRpbmdSZXNwb25zZRJZCg5MaXN0UmVjb3JkaW5ncxIiLm1lc3N3ZXJrLnYxLkxpc3RSZWNvcmRpbmdzUmVxdWVzdBojLm1lc3N3ZXJrLnYxLkxpc3RSZWNvcmRpbmdzUmVzcG9uc2USUwoMR2V0UmVjb3JkaW5nEiAubWVzc3dlcmsudjEuR2V0UmVjb3JkaW5nUmVxdWVzdBohLm1lc3N3ZXJrLnYxLkdldFJlY29yZGluZ1Jlc3BvbnNlQo8BCg9jb20ubWVzc3dlcmsudjFCCk1ldGVyUHJvdG9QAVojbWVzc3dlcmsvZ2VuL21lc3N3ZXJrL3YxO21lc3N3ZXJrdjGiAgNNWFiqAgtNZXNzd2Vyay5WMcoCC01lc3N3ZXJrXFYx4gIXTWVzc3dlcmtcVjFcR1BCTWV0YWRhdGHqAgxNZXNzd2Vyazo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_messwerk_v1_device]);
+  fileDesc("ChdtZXNzd2Vyay92MS9tZXRlci5wcm90bxILbWVzc3dlcmsudjEi1gEKDE1ldGVyUmVhZGluZxImCgJhdBgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZnVuY3Rpb24YAiABKA4yGi5tZXNzd2Vyay52MS5NZXRlckZ1bmN0aW9uEgwKBHRleHQYAyABKAkSDAoEdW5pdBgEIAEoCRINCgV2YWx1ZRgFIAEoARIQCghvdmVybG9hZBgGIAEoCBINCgVyYW5nZRgHIAEoCRISCgphdXRvX3JhbmdlGAggASgIEhAKCHJlbGF0aXZlGAkgASgIIisKC01ldGVyUG9pbnRzEg0KBWF0X21zGAEgAygDEg0KBXZhbHVlGAIgAygBIkkKCU1ldGVyTW9kZRIsCghmdW5jdGlvbhgBIAEoDjIaLm1lc3N3ZXJrLnYxLk1ldGVyRnVuY3Rpb24SDgoGcmFuZ2VzGAIgAygJIhMKEVdhdGNoTWV0ZXJSZXF1ZXN0IqQCChJXYXRjaE1ldGVyUmVzcG9uc2USJwoFc3RhdGUYASABKA4yGC5tZXNzd2Vyay52MS5EZXZpY2VTdGF0ZRIPCgdwcm9ibGVtGAIgASgJEioKB3JlYWRpbmcYAyABKAsyGS5tZXNzd2Vyay52MS5NZXRlclJlYWRpbmcSKQoHaGlzdG9yeRgEIAEoCzIYLm1lc3N3ZXJrLnYxLk1ldGVyUG9pbnRzEiUKBW1vZGVzGAUgAygLMhYubWVzc3dlcmsudjEuTWV0ZXJNb2RlEikKCXJlY29yZGluZxgGIAEoCzIWLm1lc3N3ZXJrLnYxLlJlY29yZGluZxIYChBpbnRlcnZhbF9zZWNvbmRzGAcgASgFEhEKCWludGVydmFscxgIIAMoBSJVChZTZWxlY3RNZXRlck1vZGVSZXF1ZXN0EiwKCGZ1bmN0aW9uGAEgASgOMhoubWVzc3dlcmsudjEuTWV0ZXJGdW5jdGlvbhINCgVyYW5nZRgCIAEoCSIZChdTZWxlY3RNZXRlck1vZGVSZXNwb25zZSIrChdTZXRNZXRlclJlbGF0aXZlUmVxdWVzdBIQCghyZWxhdGl2ZRgBIAEoCCIaChhTZXRNZXRlclJlbGF0aXZlUmVzcG9uc2UiKgoXU2V0TWV0ZXJJbnRlcnZhbFJlcXVlc3QSDwoHc2Vjb25kcxgBIAEoBSIaChhTZXRNZXRlckludGVydmFsUmVzcG9uc2UimAIKCVJlY29yZGluZxIKCgJpZBgBIAEoCRIPCgd2ZXJzaW9uGAIgASgDEgwKBG5hbWUYAyABKAkSLAoIZnVuY3Rpb24YBCABKA4yGi5tZXNzd2Vyay52MS5NZXRlckZ1bmN0aW9uEioKBXN0YXRlGAUgASgOMhsubWVzc3dlcmsudjEuUmVjb3JkaW5nU3RhdGUSLgoKc3RhcnRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLAoIZW5kZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg4KBnBvaW50cxgIIAEoAxIYChBpbnRlcnZhbF9zZWNvbmRzGAkgASgFIiUKFVN0YXJ0UmVjb3JkaW5nUmVxdWVzdBIMCgRuYW1lGAEgASgJIkMKFlN0YXJ0UmVjb3JkaW5nUmVzcG9uc2USKQoJcmVjb3JkaW5nGAEgASgLMhYubWVzc3dlcmsudjEuUmVjb3JkaW5nIiIKFFN0b3BSZWNvcmRpbmdSZXF1ZXN0EgoKAmlkGAEgASgJIkIKFVN0b3BSZWNvcmRpbmdSZXNwb25zZRIpCglyZWNvcmRpbmcYASABKAsyFi5tZXNzd2Vyay52MS5SZWNvcmRpbmciQwoWUmVuYW1lUmVjb3JkaW5nUmVxdWVzdBIKCgJpZBgBIAEoCRIPCgd2ZXJzaW9uGAIgASgDEgwKBG5hbWUYAyABKAkiRAoXUmVuYW1lUmVjb3JkaW5nUmVzcG9uc2USKQoJcmVjb3JkaW5nGAEgASgLMhYubWVzc3dlcmsudjEuUmVjb3JkaW5nIjUKFkRlbGV0ZVJlY29yZGluZ1JlcXVlc3QSCgoCaWQYASABKAkSDwoHdmVyc2lvbhgCIAEoAyIZChdEZWxldGVSZWNvcmRpbmdSZXNwb25zZSI+ChVMaXN0UmVjb3JkaW5nc1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkiXQoWTGlzdFJlY29yZGluZ3NSZXNwb25zZRIqCgpyZWNvcmRpbmdzGAEgAygLMhYubWVzc3dlcmsudjEuUmVjb3JkaW5nEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSIhChNHZXRSZWNvcmRpbmdSZXF1ZXN0EgoKAmlkGAEgASgJImsKFEdldFJlY29yZGluZ1Jlc3BvbnNlEikKCXJlY29yZGluZxgBIAEoCzIWLm1lc3N3ZXJrLnYxLlJlY29yZGluZxIoCgZwb2ludHMYAiABKAsyGC5tZXNzd2Vyay52MS5NZXRlclBvaW50cyruAgoNTWV0ZXJGdW5jdGlvbhIeChpNRVRFUl9GVU5DVElPTl9VTlNQRUNJRklFRBAAEhoKFk1FVEVSX0ZVTkNUSU9OX1ZPTFRfREMQARIaChZNRVRFUl9GVU5DVElPTl9WT0xUX0FDEAISHgoaTUVURVJfRlVOQ1RJT05fTUlMTElBTVBfREMQAxIeChpNRVRFUl9GVU5DVElPTl9NSUxMSUFNUF9BQxAEEhkKFU1FVEVSX0ZVTkNUSU9OX0FNUF9EQxAFEhkKFU1FVEVSX0ZVTkNUSU9OX0FNUF9BQxAGEhYKEk1FVEVSX0ZVTkNUSU9OX09ITRAHEh0KGU1FVEVSX0ZVTkNUSU9OX0NPTlRJTlVJVFkQCBIYChRNRVRFUl9GVU5DVElPTl9ESU9ERRAJEh4KGk1FVEVSX0ZVTkNUSU9OX0NBUEFDSVRBTkNFEAoSHgoaTUVURVJfRlVOQ1RJT05fVEVNUEVSQVRVUkUQCyqNAQoOUmVjb3JkaW5nU3RhdGUSHwobUkVDT1JESU5HX1NUQVRFX1VOU1BFQ0lGSUVEEAASGwoXUkVDT1JESU5HX1NUQVRFX1JVTk5JTkcQARIcChhSRUNPUkRJTkdfU1RBVEVfRklOSVNIRUQQAhIfChtSRUNPUkRJTkdfU1RBVEVfSU5URVJSVVBURUQQAzKeBwoMTWV0ZXJTZXJ2aWNlEk8KCldhdGNoTWV0ZXISHi5tZXNzd2Vyay52MS5XYXRjaE1ldGVyUmVxdWVzdBofLm1lc3N3ZXJrLnYxLldhdGNoTWV0ZXJSZXNwb25zZTABElwKD1NlbGVjdE1ldGVyTW9kZRIjLm1lc3N3ZXJrLnYxLlNlbGVjdE1ldGVyTW9kZVJlcXVlc3QaJC5tZXNzd2Vyay52MS5TZWxlY3RNZXRlck1vZGVSZXNwb25zZRJfChBTZXRNZXRlclJlbGF0aXZlEiQubWVzc3dlcmsudjEuU2V0TWV0ZXJSZWxhdGl2ZVJlcXVlc3QaJS5tZXNzd2Vyay52MS5TZXRNZXRlclJlbGF0aXZlUmVzcG9uc2USXwoQU2V0TWV0ZXJJbnRlcnZhbBIkLm1lc3N3ZXJrLnYxLlNldE1ldGVySW50ZXJ2YWxSZXF1ZXN0GiUubWVzc3dlcmsudjEuU2V0TWV0ZXJJbnRlcnZhbFJlc3BvbnNlElkKDlN0YXJ0UmVjb3JkaW5nEiIubWVzc3dlcmsudjEuU3RhcnRSZWNvcmRpbmdSZXF1ZXN0GiMubWVzc3dlcmsudjEuU3RhcnRSZWNvcmRpbmdSZXNwb25zZRJWCg1TdG9wUmVjb3JkaW5nEiEubWVzc3dlcmsudjEuU3RvcFJlY29yZGluZ1JlcXVlc3QaIi5tZXNzd2Vyay52MS5TdG9wUmVjb3JkaW5nUmVzcG9uc2USXAoPUmVuYW1lUmVjb3JkaW5nEiMubWVzc3dlcmsudjEuUmVuYW1lUmVjb3JkaW5nUmVxdWVzdBokLm1lc3N3ZXJrLnYxLlJlbmFtZVJlY29yZGluZ1Jlc3BvbnNlElwKD0RlbGV0ZVJlY29yZGluZxIjLm1lc3N3ZXJrLnYxLkRlbGV0ZVJlY29yZGluZ1JlcXVlc3QaJC5tZXNzd2Vyay52MS5EZWxldGVSZWNvcmRpbmdSZXNwb25zZRJZCg5MaXN0UmVjb3JkaW5ncxIiLm1lc3N3ZXJrLnYxLkxpc3RSZWNvcmRpbmdzUmVxdWVzdBojLm1lc3N3ZXJrLnYxLkxpc3RSZWNvcmRpbmdzUmVzcG9uc2USUwoMR2V0UmVjb3JkaW5nEiAubWVzc3dlcmsudjEuR2V0UmVjb3JkaW5nUmVxdWVzdBohLm1lc3N3ZXJrLnYxLkdldFJlY29yZGluZ1Jlc3BvbnNlQo8BCg9jb20ubWVzc3dlcmsudjFCCk1ldGVyUHJvdG9QAVojbWVzc3dlcmsvZ2VuL21lc3N3ZXJrL3YxO21lc3N3ZXJrdjGiAgNNWFiqAgtNZXNzd2Vyay5WMcoCC01lc3N3ZXJrXFYx4gIXTWVzc3dlcmtcVjFcR1BCTWV0YWRhdGHqAgxNZXNzd2Vyazo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_messwerk_v1_device]);
 
 /**
  * @generated from message messwerk.v1.MeterReading
@@ -159,14 +159,15 @@ export type WatchMeterResponse = Message<"messwerk.v1.WatchMeterResponse"> & {
   problem: string;
 
   /**
-   * The newest reading; not set before the first one.
+   * The newest reading, whatever the interval; not set before the first one.
    *
    * @generated from field: messwerk.v1.MeterReading reading = 3;
    */
   reading?: MeterReading | undefined;
 
   /**
-   * In the first answer only: the last minutes of the present function.
+   * The curve of the present function: all of it in the first answer, then
+   * what has been added.
    *
    * @generated from field: messwerk.v1.MeterPoints history = 4;
    */
@@ -185,6 +186,20 @@ export type WatchMeterResponse = Message<"messwerk.v1.WatchMeterResponse"> & {
    * @generated from field: messwerk.v1.Recording recording = 6;
    */
   recording?: Recording | undefined;
+
+  /**
+   * Seconds between two points of the curve; 0: every reading.
+   *
+   * @generated from field: int32 interval_seconds = 7;
+   */
+  intervalSeconds: number;
+
+  /**
+   * In the first answer only: the intervals to offer. Others work, too.
+   *
+   * @generated from field: repeated int32 intervals = 8;
+   */
+  intervals: number[];
 };
 
 /**
@@ -262,6 +277,38 @@ export const SetMeterRelativeResponseSchema: GenMessage<SetMeterRelativeResponse
   messageDesc(file_messwerk_v1_meter, 8);
 
 /**
+ * @generated from message messwerk.v1.SetMeterIntervalRequest
+ */
+export type SetMeterIntervalRequest = Message<"messwerk.v1.SetMeterIntervalRequest"> & {
+  /**
+   * 0 for every reading (about two a second), up to a day.
+   *
+   * @generated from field: int32 seconds = 1;
+   */
+  seconds: number;
+};
+
+/**
+ * Describes the message messwerk.v1.SetMeterIntervalRequest.
+ * Use `create(SetMeterIntervalRequestSchema)` to create a new message.
+ */
+export const SetMeterIntervalRequestSchema: GenMessage<SetMeterIntervalRequest> = /*@__PURE__*/
+  messageDesc(file_messwerk_v1_meter, 9);
+
+/**
+ * @generated from message messwerk.v1.SetMeterIntervalResponse
+ */
+export type SetMeterIntervalResponse = Message<"messwerk.v1.SetMeterIntervalResponse"> & {
+};
+
+/**
+ * Describes the message messwerk.v1.SetMeterIntervalResponse.
+ * Use `create(SetMeterIntervalResponseSchema)` to create a new message.
+ */
+export const SetMeterIntervalResponseSchema: GenMessage<SetMeterIntervalResponse> = /*@__PURE__*/
+  messageDesc(file_messwerk_v1_meter, 10);
+
+/**
  * @generated from message messwerk.v1.Recording
  */
 export type Recording = Message<"messwerk.v1.Recording"> & {
@@ -306,6 +353,13 @@ export type Recording = Message<"messwerk.v1.Recording"> & {
    * @generated from field: int64 points = 8;
    */
   points: bigint;
+
+  /**
+   * Seconds between two points; 0: every reading.
+   *
+   * @generated from field: int32 interval_seconds = 9;
+   */
+  intervalSeconds: number;
 };
 
 /**
@@ -313,7 +367,7 @@ export type Recording = Message<"messwerk.v1.Recording"> & {
  * Use `create(RecordingSchema)` to create a new message.
  */
 export const RecordingSchema: GenMessage<Recording> = /*@__PURE__*/
-  messageDesc(file_messwerk_v1_meter, 9);
+  messageDesc(file_messwerk_v1_meter, 11);
 
 /**
  * @generated from message messwerk.v1.StartRecordingRequest
@@ -330,7 +384,7 @@ export type StartRecordingRequest = Message<"messwerk.v1.StartRecordingRequest">
  * Use `create(StartRecordingRequestSchema)` to create a new message.
  */
 export const StartRecordingRequestSchema: GenMessage<StartRecordingRequest> = /*@__PURE__*/
-  messageDesc(file_messwerk_v1_meter, 10);
+  messageDesc(file_messwerk_v1_meter, 12);
 
 /**
  * @generated from message messwerk.v1.StartRecordingResponse
@@ -347,7 +401,7 @@ export type StartRecordingResponse = Message<"messwerk.v1.StartRecordingResponse
  * Use `create(StartRecordingResponseSchema)` to create a new message.
  */
 export const StartRecordingResponseSchema: GenMessage<StartRecordingResponse> = /*@__PURE__*/
-  messageDesc(file_messwerk_v1_meter, 11);
+  messageDesc(file_messwerk_v1_meter, 13);
 
 /**
  * @generated from message messwerk.v1.StopRecordingRequest
@@ -364,7 +418,7 @@ export type StopRecordingRequest = Message<"messwerk.v1.StopRecordingRequest"> &
  * Use `create(StopRecordingRequestSchema)` to create a new message.
  */
 export const StopRecordingRequestSchema: GenMessage<StopRecordingRequest> = /*@__PURE__*/
-  messageDesc(file_messwerk_v1_meter, 12);
+  messageDesc(file_messwerk_v1_meter, 14);
 
 /**
  * @generated from message messwerk.v1.StopRecordingResponse
@@ -381,7 +435,7 @@ export type StopRecordingResponse = Message<"messwerk.v1.StopRecordingResponse">
  * Use `create(StopRecordingResponseSchema)` to create a new message.
  */
 export const StopRecordingResponseSchema: GenMessage<StopRecordingResponse> = /*@__PURE__*/
-  messageDesc(file_messwerk_v1_meter, 13);
+  messageDesc(file_messwerk_v1_meter, 15);
 
 /**
  * @generated from message messwerk.v1.RenameRecordingRequest
@@ -408,7 +462,7 @@ export type RenameRecordingRequest = Message<"messwerk.v1.RenameRecordingRequest
  * Use `create(RenameRecordingRequestSchema)` to create a new message.
  */
 export const RenameRecordingRequestSchema: GenMessage<RenameRecordingRequest> = /*@__PURE__*/
-  messageDesc(file_messwerk_v1_meter, 14);
+  messageDesc(file_messwerk_v1_meter, 16);
 
 /**
  * @generated from message messwerk.v1.RenameRecordingResponse
@@ -425,7 +479,7 @@ export type RenameRecordingResponse = Message<"messwerk.v1.RenameRecordingRespon
  * Use `create(RenameRecordingResponseSchema)` to create a new message.
  */
 export const RenameRecordingResponseSchema: GenMessage<RenameRecordingResponse> = /*@__PURE__*/
-  messageDesc(file_messwerk_v1_meter, 15);
+  messageDesc(file_messwerk_v1_meter, 17);
 
 /**
  * @generated from message messwerk.v1.DeleteRecordingRequest
@@ -447,7 +501,7 @@ export type DeleteRecordingRequest = Message<"messwerk.v1.DeleteRecordingRequest
  * Use `create(DeleteRecordingRequestSchema)` to create a new message.
  */
 export const DeleteRecordingRequestSchema: GenMessage<DeleteRecordingRequest> = /*@__PURE__*/
-  messageDesc(file_messwerk_v1_meter, 16);
+  messageDesc(file_messwerk_v1_meter, 18);
 
 /**
  * @generated from message messwerk.v1.DeleteRecordingResponse
@@ -460,7 +514,7 @@ export type DeleteRecordingResponse = Message<"messwerk.v1.DeleteRecordingRespon
  * Use `create(DeleteRecordingResponseSchema)` to create a new message.
  */
 export const DeleteRecordingResponseSchema: GenMessage<DeleteRecordingResponse> = /*@__PURE__*/
-  messageDesc(file_messwerk_v1_meter, 17);
+  messageDesc(file_messwerk_v1_meter, 19);
 
 /**
  * @generated from message messwerk.v1.ListRecordingsRequest
@@ -484,7 +538,7 @@ export type ListRecordingsRequest = Message<"messwerk.v1.ListRecordingsRequest">
  * Use `create(ListRecordingsRequestSchema)` to create a new message.
  */
 export const ListRecordingsRequestSchema: GenMessage<ListRecordingsRequest> = /*@__PURE__*/
-  messageDesc(file_messwerk_v1_meter, 18);
+  messageDesc(file_messwerk_v1_meter, 20);
 
 /**
  * @generated from message messwerk.v1.ListRecordingsResponse
@@ -506,7 +560,7 @@ export type ListRecordingsResponse = Message<"messwerk.v1.ListRecordingsResponse
  * Use `create(ListRecordingsResponseSchema)` to create a new message.
  */
 export const ListRecordingsResponseSchema: GenMessage<ListRecordingsResponse> = /*@__PURE__*/
-  messageDesc(file_messwerk_v1_meter, 19);
+  messageDesc(file_messwerk_v1_meter, 21);
 
 /**
  * @generated from message messwerk.v1.GetRecordingRequest
@@ -523,7 +577,7 @@ export type GetRecordingRequest = Message<"messwerk.v1.GetRecordingRequest"> & {
  * Use `create(GetRecordingRequestSchema)` to create a new message.
  */
 export const GetRecordingRequestSchema: GenMessage<GetRecordingRequest> = /*@__PURE__*/
-  messageDesc(file_messwerk_v1_meter, 20);
+  messageDesc(file_messwerk_v1_meter, 22);
 
 /**
  * @generated from message messwerk.v1.GetRecordingResponse
@@ -545,7 +599,7 @@ export type GetRecordingResponse = Message<"messwerk.v1.GetRecordingResponse"> &
  * Use `create(GetRecordingResponseSchema)` to create a new message.
  */
 export const GetRecordingResponseSchema: GenMessage<GetRecordingResponse> = /*@__PURE__*/
-  messageDesc(file_messwerk_v1_meter, 21);
+  messageDesc(file_messwerk_v1_meter, 23);
 
 /**
  * @generated from enum messwerk.v1.MeterFunction
@@ -688,6 +742,17 @@ export const MeterService: GenService<{
     methodKind: "unary";
     input: typeof SetMeterRelativeRequestSchema;
     output: typeof SetMeterRelativeResponseSchema;
+  },
+  /**
+   * SetMeterInterval sets how often a reading goes into the curve and into
+   * recordings. Not while one runs.
+   *
+   * @generated from rpc messwerk.v1.MeterService.SetMeterInterval
+   */
+  setMeterInterval: {
+    methodKind: "unary";
+    input: typeof SetMeterIntervalRequestSchema;
+    output: typeof SetMeterIntervalResponseSchema;
   },
   /**
    * @generated from rpc messwerk.v1.MeterService.StartRecording

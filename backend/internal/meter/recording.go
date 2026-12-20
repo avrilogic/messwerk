@@ -24,11 +24,13 @@ const maxName = 120
 
 // Data is a recording as it is stored and shown, without its points.
 type Data struct {
-	ID        uuid.UUID
-	Version   int64
-	Name      string
-	Function  Function
-	State     State
+	ID       uuid.UUID
+	Version  int64
+	Name     string
+	Function Function
+	State    State
+	// Interval is the time between two points; 0: every reading.
+	Interval  time.Duration
 	StartedAt time.Time
 	// EndedAt is zero while it runs.
 	EndedAt time.Time
@@ -53,12 +55,12 @@ func cleanName(name string) (string, error) {
 }
 
 // NewRecording starts a recording of one function.
-func NewRecording(id uuid.UUID, name string, f Function, now time.Time) (*Recording, error) {
+func NewRecording(id uuid.UUID, name string, f Function, interval time.Duration, now time.Time) (*Recording, error) {
 	name, err := cleanName(name)
 	if err != nil {
 		return nil, err
 	}
-	return &Recording{Data{ID: id, Version: 1, Name: name, Function: f, State: Running, StartedAt: now}}, nil
+	return &Recording{Data{ID: id, Version: 1, Name: name, Function: f, State: Running, Interval: interval, StartedAt: now}}, nil
 }
 
 // Takes reports whether a reading belongs into the recording.

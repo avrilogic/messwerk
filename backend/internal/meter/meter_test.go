@@ -2,6 +2,8 @@ package meter_test
 
 import (
 	"context"
+	"errors"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -17,11 +19,11 @@ var start = time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
 func TestRecording(t *testing.T) {
 	id := uuid.NewV7()
 	for name, ok := range map[string]bool{"": false, "  ": false, "a": true, strings.Repeat("ä", 120): true, strings.Repeat("a", 121): false} {
-		if _, err := meter.NewRecording(id, name, meter.Ohm, start); (err == nil) != ok {
+		if _, err := meter.NewRecording(id, name, meter.Ohm, 0, start); (err == nil) != ok {
 			t.Errorf("name of %d: %v", len(name), err)
 		}
 	}
-	r, err := meter.NewRecording(id, " a ", meter.Ohm, start)
+	r, err := meter.NewRecording(id, " a ", meter.Ohm, 0, start)
 	if err != nil || r.Data().Name != "a" {
 		t.Fatalf("%+v %v", r, err)
 	}
@@ -114,6 +116,15 @@ func (s *store) Unfinished() (list []meter.Unfinished, err error) {
 	return list, nil
 }
 
+// settings keeps the interval.
+type settings struct {
+	every time.Duration
+	err   error
+}
+
+func (s *settings) Interval() (time.Duration, error)   { return s.every, s.err }
+func (s *settings) SaveInterval(d time.Duration) error { s.every = d; return s.err }
+
 func bench(t *testing.T, rows ...meter.Data) (*meter.Service, *device, *store) {
 	t.Helper()
 	d := &device{ready: make(chan struct{})}
@@ -122,7 +133,7 @@ func bench(t *testing.T, rows ...meter.Data) (*meter.Service, *device, *store) {
 		db.rows[r.ID] = r
 	}
 	now := start
-	s := &meter.Service{Device: d, Store: db, NewID: uuid.NewV7, Now: func() time.Time { now = now.Add(time.Second); return now }}
+	s := &meter.Service{Device: d, Store: db, Settings: &settings{}, NewID: uuid.NewV7, Now: func() time.Time { now = now.Add(time.Second); return now }}
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan struct{})
 	go func() { s.Run(ctx); close(done) }()
@@ -142,12 +153,12 @@ func TestView(t *testing.T) {
 		t.Error("nobody told the watcher")
 	}
 	d.reading(meter.Reading{Function: meter.VoltDC, Text: "2.0", Value: 2})
-	if v := s.View(); v.Reading == nil || v.Reading.Text != "2.0" || v.Reading.At.IsZero() || len(s.History()) != 2 {
-		t.Errorf("%+v, %v", v, s.History())
+	if v := s.View(); v.Reading == nil || v.Reading.Text != "2.0" || v.Reading.At.IsZero() || len(s.History(time.Time{})) != 2 {
+		t.Errorf("%+v, %v", v, s.History(time.Time{}))
 	}
 	// Volts and ohms do not belong into one curve.
 	d.reading(meter.Reading{Function: meter.Ohm, Overload: true})
-	if h := s.History(); len(h) != 1 || !h[0].Overload {
+	if h := s.History(time.Time{}); len(h) != 1 || !h[0].Overload {
 		t.Errorf("history after the change: %v", h)
 	}
 	d.status(meter.Status{Problem: "gone"})
@@ -156,8 +167,8 @@ func TestView(t *testing.T) {
 	}
 	// Back with the same function, the curve goes on.
 	d.reading(meter.Reading{Function: meter.Ohm})
-	if len(s.History()) != 2 {
-		t.Errorf("history after the break: %v", s.History())
+	if len(s.History(time.Time{})) != 2 {
+		t.Errorf("history after the break: %v", s.History(time.Time{}))
 	}
 }
 
@@ -228,5 +239,85 @@ func TestStopOfTheServiceInterruptsARecording(t *testing.T) {
 	_, _, db := bench(t, old)
 	if d := db.rows[old.ID]; d.State != meter.Interrupted || !d.EndedAt.Equal(start.Add(time.Hour)) {
 		t.Errorf("%+v", d)
+	}
+}
+
+// The clock of bench goes on by a second with every reading.
+func TestInterval(t *testing.T) {
+	s, d, db := bench(t)
+	for _, bad := range []time.Duration{-time.Second, 1500 * time.Millisecond, 25 * time.Hour} {
+		if err := s.SetInterval(bad); !kernel.Is(err, kernel.Invalid) {
+			t.Errorf("interval %v: %v", bad, err)
+		}
+	}
+	for _, good := range meter.Intervals {
+		if err := s.SetInterval(good); err != nil {
+			t.Errorf("interval %v: %v", good, err)
+		}
+	}
+	if err := s.SetInterval(5 * time.Second); err != nil {
+		t.Fatal(err)
+	}
+	if s.View().Interval != 5*time.Second || s.Settings.(*settings).every != 5*time.Second {
+		t.Error("the interval is not shown or not kept")
+	}
+	read := func(f meter.Function, from, to int) {
+		for i := from; i <= to; i++ {
+			d.reading(meter.Reading{Function: f, Value: float64(i)})
+			if v := s.View().Reading; v.Value != float64(i) {
+				t.Errorf("the display shows %v instead of %d", v.Value, i)
+			}
+		}
+	}
+	values := func(list []meter.Point) (v []float64) {
+		for _, p := range list {
+			v = append(v, p.Value)
+		}
+		return v
+	}
+	read(meter.VoltDC, 1, 12)
+	if v := values(s.History(time.Time{})); !slices.Equal(v, []float64{1, 6, 11}) {
+		t.Errorf("curve: %v", v)
+	}
+	last := s.History(time.Time{})[1].At
+	if v := values(s.History(last)); !slices.Equal(v, []float64{11}) {
+		t.Errorf("curve since the second point: %v", v)
+	}
+	// Another function starts its curve at once.
+	read(meter.Ohm, 1, 2)
+	if v := values(s.History(time.Time{})); !slices.Equal(v, []float64{1}) {
+		t.Errorf("curve of the other function: %v", v)
+	}
+	// So does a recording, and it keeps its interval.
+	r, err := s.Start("slow")
+	if err != nil || r.Data().Interval != 5*time.Second {
+		t.Fatalf("%+v %v", r, err)
+	}
+	read(meter.Ohm, 3, 10)
+	if v := values(db.points[r.Data().ID]); !slices.Equal(v, []float64{3, 8}) {
+		t.Errorf("recording: %v", v)
+	}
+	if err := s.SetInterval(0); !kernel.Is(err, kernel.Precondition) {
+		t.Errorf("another interval while recording: %v", err)
+	}
+	if err := s.SetInterval(5 * time.Second); err != nil {
+		t.Errorf("the same interval while recording: %v", err)
+	}
+}
+
+func TestIntervalAfterARestart(t *testing.T) {
+	for _, c := range []struct {
+		kept settings
+		want time.Duration
+	}{{settings{every: time.Minute}, time.Minute}, {settings{every: -5}, 0}, {settings{time.Minute, errors.New("broken")}, 0}} {
+		d := &device{ready: make(chan struct{})}
+		s := &meter.Service{Device: d, Store: &store{}, Settings: &c.kept, NewID: uuid.NewV7, Now: time.Now}
+		ctx, cancel := context.WithCancel(context.Background())
+		go s.Run(ctx)
+		<-d.ready
+		if got := s.View().Interval; got != c.want {
+			t.Errorf("%+v: %v", c.kept, got)
+		}
+		cancel()
 	}
 }

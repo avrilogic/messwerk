@@ -40,14 +40,17 @@ describe('the multimeter', () => {
 	});
 
 	it('records', async () => {
+		await agent.use('meter_set', { interval_s: 2 });
+		expect((await agent.use('meter_set', { interval_s: 1e6 })).error).toContain('interval');
 		const { data: started } = await agent.use('meter_record', { action: 'start', name: 'by an agent' });
-		expect(started.state).toBe('running');
+		expect(started).toMatchObject({ state: 'running', interval_s: 2 });
 		await agent.use('meter_read', { seconds: 1 });
 		await agent.use('meter_record', { action: 'stop' });
 		const { data } = await agent.use('meter_recordings', { id: started.id });
 		expect(data).toMatchObject({ name: 'by an agent', state: 'finished' });
 		expect(data.curve.count).toBeGreaterThan(0);
 		expect((await agent.use('meter_record', { action: 'stop' })).error).toContain('no recording');
+		await agent.use('meter_set', { interval_s: 0 });
 	});
 
 	it('refuses nonsense in plain words', async () => {

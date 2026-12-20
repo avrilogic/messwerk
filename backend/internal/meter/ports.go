@@ -47,6 +47,13 @@ type Store interface {
 	Unfinished() ([]Unfinished, error)
 }
 
+// Settings keeps what somebody has set, beyond a restart.
+type Settings interface {
+	// Interval returns zero if there is none yet.
+	Interval() (time.Duration, error)
+	SaveInterval(d time.Duration) error
+}
+
 // Unfinished is a recording nobody ended.
 type Unfinished struct {
 	Recording *Recording

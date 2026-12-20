@@ -32,6 +32,9 @@ const (
 	// MeterServiceSetMeterRelativeProcedure is the procedure name of the MeterService's
 	// SetMeterRelative RPC.
 	MeterServiceSetMeterRelativeProcedure = "/messwerk.v1.MeterService/SetMeterRelative"
+	// MeterServiceSetMeterIntervalProcedure is the procedure name of the MeterService's
+	// SetMeterInterval RPC.
+	MeterServiceSetMeterIntervalProcedure = "/messwerk.v1.MeterService/SetMeterInterval"
 	// MeterServiceStartRecordingProcedure is the procedure name of the MeterService's StartRecording
 	// RPC.
 	MeterServiceStartRecordingProcedure = "/messwerk.v1.MeterService/StartRecording"
@@ -70,6 +73,13 @@ var (
 			StreamType: connect.StreamTypeUnary,
 			Schema:     v1.File_messwerk_v1_meter_proto.Services().ByName("MeterService").Methods().ByName("SetMeterRelative"),
 			Procedure:  MeterServiceSetMeterRelativeProcedure,
+		}
+	})
+	meterServiceSetMeterIntervalSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_messwerk_v1_meter_proto.Services().ByName("MeterService").Methods().ByName("SetMeterInterval"),
+			Procedure:  MeterServiceSetMeterIntervalProcedure,
 		}
 	})
 	meterServiceStartRecordingSpec = sync.OnceValue(func() connect.Spec {
@@ -125,6 +135,9 @@ type MeterServiceClient interface {
 	SelectMeterMode(context.Context, *v1.SelectMeterModeRequest) (*v1.SelectMeterModeResponse, error)
 	// SetMeterRelative measures relative to the present value, or stops that.
 	SetMeterRelative(context.Context, *v1.SetMeterRelativeRequest) (*v1.SetMeterRelativeResponse, error)
+	// SetMeterInterval sets how often a reading goes into the curve and into
+	// recordings. Not while one runs.
+	SetMeterInterval(context.Context, *v1.SetMeterIntervalRequest) (*v1.SetMeterIntervalResponse, error)
 	StartRecording(context.Context, *v1.StartRecordingRequest) (*v1.StartRecordingResponse, error)
 	StopRecording(context.Context, *v1.StopRecordingRequest) (*v1.StopRecordingResponse, error)
 	RenameRecording(context.Context, *v1.RenameRecordingRequest) (*v1.RenameRecordingResponse, error)
@@ -168,6 +181,9 @@ type MeterServiceHandler interface {
 	SelectMeterMode(context.Context, *v1.SelectMeterModeRequest) (*v1.SelectMeterModeResponse, error)
 	// SetMeterRelative measures relative to the present value, or stops that.
 	SetMeterRelative(context.Context, *v1.SetMeterRelativeRequest) (*v1.SetMeterRelativeResponse, error)
+	// SetMeterInterval sets how often a reading goes into the curve and into
+	// recordings. Not while one runs.
+	SetMeterInterval(context.Context, *v1.SetMeterIntervalRequest) (*v1.SetMeterIntervalResponse, error)
 	StartRecording(context.Context, *v1.StartRecordingRequest) (*v1.StartRecordingResponse, error)
 	StopRecording(context.Context, *v1.StopRecordingRequest) (*v1.StopRecordingResponse, error)
 	RenameRecording(context.Context, *v1.RenameRecordingRequest) (*v1.RenameRecordingResponse, error)
@@ -184,6 +200,7 @@ func RegisterMeterServiceHandler(server *connect.Server, svc MeterServiceHandler
 		connect.Method{Spec: meterServiceWatchMeterSpec(), Handler: adapter.watchMeter},
 		connect.Method{Spec: meterServiceSelectMeterModeSpec(), Handler: adapter.selectMeterMode},
 		connect.Method{Spec: meterServiceSetMeterRelativeSpec(), Handler: adapter.setMeterRelative},
+		connect.Method{Spec: meterServiceSetMeterIntervalSpec(), Handler: adapter.setMeterInterval},
 		connect.Method{Spec: meterServiceStartRecordingSpec(), Handler: adapter.startRecording},
 		connect.Method{Spec: meterServiceStopRecordingSpec(), Handler: adapter.stopRecording},
 		connect.Method{Spec: meterServiceRenameRecordingSpec(), Handler: adapter.renameRecording},
@@ -221,6 +238,10 @@ func (UnimplementedMeterServiceHandler) SelectMeterMode(context.Context, *v1.Sel
 
 func (UnimplementedMeterServiceHandler) SetMeterRelative(context.Context, *v1.SetMeterRelativeRequest) (*v1.SetMeterRelativeResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "messwerk.v1.MeterService.SetMeterRelative is not implemented")
+}
+
+func (UnimplementedMeterServiceHandler) SetMeterInterval(context.Context, *v1.SetMeterIntervalRequest) (*v1.SetMeterIntervalResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "messwerk.v1.MeterService.SetMeterInterval is not implemented")
 }
 
 func (UnimplementedMeterServiceHandler) StartRecording(context.Context, *v1.StartRecordingRequest) (*v1.StartRecordingResponse, error) {
@@ -270,6 +291,14 @@ func (c *meterServiceClient) SelectMeterMode(ctx context.Context, req *v1.Select
 func (c *meterServiceClient) SetMeterRelative(ctx context.Context, req *v1.SetMeterRelativeRequest) (*v1.SetMeterRelativeResponse, error) {
 	var res v1.SetMeterRelativeResponse
 	if err := c.client.CallUnary(ctx, meterServiceSetMeterRelativeSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *meterServiceClient) SetMeterInterval(ctx context.Context, req *v1.SetMeterIntervalRequest) (*v1.SetMeterIntervalResponse, error) {
+	var res v1.SetMeterIntervalResponse
+	if err := c.client.CallUnary(ctx, meterServiceSetMeterIntervalSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -351,6 +380,18 @@ func (h meterServiceHandler) setMeterRelative(ctx context.Context, _ connect.Spe
 		return err
 	}
 	res, err := h.svc.SetMeterRelative(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h meterServiceHandler) setMeterInterval(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SetMeterIntervalRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.SetMeterInterval(ctx, &req)
 	if err != nil {
 		return err
 	}

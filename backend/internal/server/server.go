@@ -101,7 +101,9 @@ func New(ctx context.Context, cfg config.Config, app fs.FS) (h http.Handler, wai
 	d := plug(cfg, encoder)
 	ticker := time.NewTicker(beat)
 
-	meters := &meter.Service{Device: d.meter, Store: meterfile.NewStore(in("recordings")), Now: now, NewID: uuid.NewV7}
+	meters := &meter.Service{
+		Device: d.meter, Store: meterfile.NewStore(in("recordings")), Settings: meterfile.Settings(in("meter.json")), Now: now, NewID: uuid.NewV7,
+	}
 	scopes := scope.NewService(d.scope, scopefile.Store(in("scope.json")))
 	analyzer := logic.NewService(d.logic, now)
 	cameras := &video.Service{

@@ -1,6 +1,6 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"description": "Read by the Renovate run of jean/renovate. What happens with its pull requests: docu/updates.md",
+	"description": "What happens with the pull requests of Renovate: docu/updates.md",
 	"extends": [
 		"config:recommended",
 		":semanticCommitsDisabled"
@@ -59,7 +59,7 @@
 			"customType": "regex",
 			"description": "Go: the version in the workflows",
 			"managerFilePatterns": [
-				"/^\\.gitea/workflows/.+\\.yml$/"
+				"/^\\.github/workflows/.+\\.yml$/"
 			],
 			"matchStrings": [
 				"GO_VERSION: '(?<currentValue>[^']+)'"

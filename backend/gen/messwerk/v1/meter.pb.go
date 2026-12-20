@@ -410,14 +410,19 @@ type WatchMeterResponse struct {
 	State DeviceState            `protobuf:"varint,1,opt,name=state,proto3,enum=messwerk.v1.DeviceState" json:"state,omitempty"`
 	// Why the meter is away.
 	Problem string `protobuf:"bytes,2,opt,name=problem,proto3" json:"problem,omitempty"`
-	// The newest reading; not set before the first one.
+	// The newest reading, whatever the interval; not set before the first one.
 	Reading *MeterReading `protobuf:"bytes,3,opt,name=reading,proto3" json:"reading,omitempty"`
-	// In the first answer only: the last minutes of the present function.
+	// The curve of the present function: all of it in the first answer, then
+	// what has been added.
 	History *MeterPoints `protobuf:"bytes,4,opt,name=history,proto3" json:"history,omitempty"`
 	// In the first answer only: everything the meter can do.
 	Modes []*MeterMode `protobuf:"bytes,5,rep,name=modes,proto3" json:"modes,omitempty"`
 	// The running recording.
-	Recording     *Recording `protobuf:"bytes,6,opt,name=recording,proto3" json:"recording,omitempty"`
+	Recording *Recording `protobuf:"bytes,6,opt,name=recording,proto3" json:"recording,omitempty"`
+	// Seconds between two points of the curve; 0: every reading.
+	IntervalSeconds int32 `protobuf:"varint,7,opt,name=interval_seconds,json=intervalSeconds,proto3" json:"interval_seconds,omitempty"`
+	// In the first answer only: the intervals to offer. Others work, too.
+	Intervals     []int32 `protobuf:"varint,8,rep,packed,name=intervals,proto3" json:"intervals,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -490,6 +495,20 @@ func (x *WatchMeterResponse) GetModes() []*MeterMode {
 func (x *WatchMeterResponse) GetRecording() *Recording {
 	if x != nil {
 		return x.Recording
+	}
+	return nil
+}
+
+func (x *WatchMeterResponse) GetIntervalSeconds() int32 {
+	if x != nil {
+		return x.IntervalSeconds
+	}
+	return 0
+}
+
+func (x *WatchMeterResponse) GetIntervals() []int32 {
+	if x != nil {
+		return x.Intervals
 	}
 	return nil
 }
@@ -663,6 +682,87 @@ func (*SetMeterRelativeResponse) Descriptor() ([]byte, []int) {
 	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{8}
 }
 
+type SetMeterIntervalRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 0 for every reading (about two a second), up to a day.
+	Seconds       int32 `protobuf:"varint,1,opt,name=seconds,proto3" json:"seconds,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetMeterIntervalRequest) Reset() {
+	*x = SetMeterIntervalRequest{}
+	mi := &file_messwerk_v1_meter_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetMeterIntervalRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetMeterIntervalRequest) ProtoMessage() {}
+
+func (x *SetMeterIntervalRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_messwerk_v1_meter_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetMeterIntervalRequest.ProtoReflect.Descriptor instead.
+func (*SetMeterIntervalRequest) Descriptor() ([]byte, []int) {
+	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *SetMeterIntervalRequest) GetSeconds() int32 {
+	if x != nil {
+		return x.Seconds
+	}
+	return 0
+}
+
+type SetMeterIntervalResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetMeterIntervalResponse) Reset() {
+	*x = SetMeterIntervalResponse{}
+	mi := &file_messwerk_v1_meter_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetMeterIntervalResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetMeterIntervalResponse) ProtoMessage() {}
+
+func (x *SetMeterIntervalResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_messwerk_v1_meter_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetMeterIntervalResponse.ProtoReflect.Descriptor instead.
+func (*SetMeterIntervalResponse) Descriptor() ([]byte, []int) {
+	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{10}
+}
+
 type Recording struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	Id        string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -673,14 +773,16 @@ type Recording struct {
 	StartedAt *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
 	EndedAt   *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=ended_at,json=endedAt,proto3" json:"ended_at,omitempty"`
 	// Only in WatchMeter, ListRecordings and GetRecording.
-	Points        int64 `protobuf:"varint,8,opt,name=points,proto3" json:"points,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Points int64 `protobuf:"varint,8,opt,name=points,proto3" json:"points,omitempty"`
+	// Seconds between two points; 0: every reading.
+	IntervalSeconds int32 `protobuf:"varint,9,opt,name=interval_seconds,json=intervalSeconds,proto3" json:"interval_seconds,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *Recording) Reset() {
 	*x = Recording{}
-	mi := &file_messwerk_v1_meter_proto_msgTypes[9]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -692,7 +794,7 @@ func (x *Recording) String() string {
 func (*Recording) ProtoMessage() {}
 
 func (x *Recording) ProtoReflect() protoreflect.Message {
-	mi := &file_messwerk_v1_meter_proto_msgTypes[9]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -705,7 +807,7 @@ func (x *Recording) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Recording.ProtoReflect.Descriptor instead.
 func (*Recording) Descriptor() ([]byte, []int) {
-	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{9}
+	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *Recording) GetId() string {
@@ -764,6 +866,13 @@ func (x *Recording) GetPoints() int64 {
 	return 0
 }
 
+func (x *Recording) GetIntervalSeconds() int32 {
+	if x != nil {
+		return x.IntervalSeconds
+	}
+	return 0
+}
+
 type StartRecordingRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -773,7 +882,7 @@ type StartRecordingRequest struct {
 
 func (x *StartRecordingRequest) Reset() {
 	*x = StartRecordingRequest{}
-	mi := &file_messwerk_v1_meter_proto_msgTypes[10]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -785,7 +894,7 @@ func (x *StartRecordingRequest) String() string {
 func (*StartRecordingRequest) ProtoMessage() {}
 
 func (x *StartRecordingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_messwerk_v1_meter_proto_msgTypes[10]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -798,7 +907,7 @@ func (x *StartRecordingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartRecordingRequest.ProtoReflect.Descriptor instead.
 func (*StartRecordingRequest) Descriptor() ([]byte, []int) {
-	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{10}
+	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *StartRecordingRequest) GetName() string {
@@ -817,7 +926,7 @@ type StartRecordingResponse struct {
 
 func (x *StartRecordingResponse) Reset() {
 	*x = StartRecordingResponse{}
-	mi := &file_messwerk_v1_meter_proto_msgTypes[11]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -829,7 +938,7 @@ func (x *StartRecordingResponse) String() string {
 func (*StartRecordingResponse) ProtoMessage() {}
 
 func (x *StartRecordingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_messwerk_v1_meter_proto_msgTypes[11]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -842,7 +951,7 @@ func (x *StartRecordingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartRecordingResponse.ProtoReflect.Descriptor instead.
 func (*StartRecordingResponse) Descriptor() ([]byte, []int) {
-	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{11}
+	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *StartRecordingResponse) GetRecording() *Recording {
@@ -861,7 +970,7 @@ type StopRecordingRequest struct {
 
 func (x *StopRecordingRequest) Reset() {
 	*x = StopRecordingRequest{}
-	mi := &file_messwerk_v1_meter_proto_msgTypes[12]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -873,7 +982,7 @@ func (x *StopRecordingRequest) String() string {
 func (*StopRecordingRequest) ProtoMessage() {}
 
 func (x *StopRecordingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_messwerk_v1_meter_proto_msgTypes[12]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -886,7 +995,7 @@ func (x *StopRecordingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopRecordingRequest.ProtoReflect.Descriptor instead.
 func (*StopRecordingRequest) Descriptor() ([]byte, []int) {
-	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{12}
+	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *StopRecordingRequest) GetId() string {
@@ -905,7 +1014,7 @@ type StopRecordingResponse struct {
 
 func (x *StopRecordingResponse) Reset() {
 	*x = StopRecordingResponse{}
-	mi := &file_messwerk_v1_meter_proto_msgTypes[13]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -917,7 +1026,7 @@ func (x *StopRecordingResponse) String() string {
 func (*StopRecordingResponse) ProtoMessage() {}
 
 func (x *StopRecordingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_messwerk_v1_meter_proto_msgTypes[13]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -930,7 +1039,7 @@ func (x *StopRecordingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopRecordingResponse.ProtoReflect.Descriptor instead.
 func (*StopRecordingResponse) Descriptor() ([]byte, []int) {
-	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{13}
+	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *StopRecordingResponse) GetRecording() *Recording {
@@ -951,7 +1060,7 @@ type RenameRecordingRequest struct {
 
 func (x *RenameRecordingRequest) Reset() {
 	*x = RenameRecordingRequest{}
-	mi := &file_messwerk_v1_meter_proto_msgTypes[14]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -963,7 +1072,7 @@ func (x *RenameRecordingRequest) String() string {
 func (*RenameRecordingRequest) ProtoMessage() {}
 
 func (x *RenameRecordingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_messwerk_v1_meter_proto_msgTypes[14]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -976,7 +1085,7 @@ func (x *RenameRecordingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RenameRecordingRequest.ProtoReflect.Descriptor instead.
 func (*RenameRecordingRequest) Descriptor() ([]byte, []int) {
-	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{14}
+	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *RenameRecordingRequest) GetId() string {
@@ -1009,7 +1118,7 @@ type RenameRecordingResponse struct {
 
 func (x *RenameRecordingResponse) Reset() {
 	*x = RenameRecordingResponse{}
-	mi := &file_messwerk_v1_meter_proto_msgTypes[15]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1021,7 +1130,7 @@ func (x *RenameRecordingResponse) String() string {
 func (*RenameRecordingResponse) ProtoMessage() {}
 
 func (x *RenameRecordingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_messwerk_v1_meter_proto_msgTypes[15]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1034,7 +1143,7 @@ func (x *RenameRecordingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RenameRecordingResponse.ProtoReflect.Descriptor instead.
 func (*RenameRecordingResponse) Descriptor() ([]byte, []int) {
-	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{15}
+	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *RenameRecordingResponse) GetRecording() *Recording {
@@ -1054,7 +1163,7 @@ type DeleteRecordingRequest struct {
 
 func (x *DeleteRecordingRequest) Reset() {
 	*x = DeleteRecordingRequest{}
-	mi := &file_messwerk_v1_meter_proto_msgTypes[16]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1066,7 +1175,7 @@ func (x *DeleteRecordingRequest) String() string {
 func (*DeleteRecordingRequest) ProtoMessage() {}
 
 func (x *DeleteRecordingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_messwerk_v1_meter_proto_msgTypes[16]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1079,7 +1188,7 @@ func (x *DeleteRecordingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteRecordingRequest.ProtoReflect.Descriptor instead.
 func (*DeleteRecordingRequest) Descriptor() ([]byte, []int) {
-	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{16}
+	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *DeleteRecordingRequest) GetId() string {
@@ -1104,7 +1213,7 @@ type DeleteRecordingResponse struct {
 
 func (x *DeleteRecordingResponse) Reset() {
 	*x = DeleteRecordingResponse{}
-	mi := &file_messwerk_v1_meter_proto_msgTypes[17]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1116,7 +1225,7 @@ func (x *DeleteRecordingResponse) String() string {
 func (*DeleteRecordingResponse) ProtoMessage() {}
 
 func (x *DeleteRecordingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_messwerk_v1_meter_proto_msgTypes[17]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1129,7 +1238,7 @@ func (x *DeleteRecordingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteRecordingResponse.ProtoReflect.Descriptor instead.
 func (*DeleteRecordingResponse) Descriptor() ([]byte, []int) {
-	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{17}
+	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{19}
 }
 
 type ListRecordingsRequest struct {
@@ -1143,7 +1252,7 @@ type ListRecordingsRequest struct {
 
 func (x *ListRecordingsRequest) Reset() {
 	*x = ListRecordingsRequest{}
-	mi := &file_messwerk_v1_meter_proto_msgTypes[18]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1155,7 +1264,7 @@ func (x *ListRecordingsRequest) String() string {
 func (*ListRecordingsRequest) ProtoMessage() {}
 
 func (x *ListRecordingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_messwerk_v1_meter_proto_msgTypes[18]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1168,7 +1277,7 @@ func (x *ListRecordingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRecordingsRequest.ProtoReflect.Descriptor instead.
 func (*ListRecordingsRequest) Descriptor() ([]byte, []int) {
-	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{18}
+	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *ListRecordingsRequest) GetPageSize() int32 {
@@ -1195,7 +1304,7 @@ type ListRecordingsResponse struct {
 
 func (x *ListRecordingsResponse) Reset() {
 	*x = ListRecordingsResponse{}
-	mi := &file_messwerk_v1_meter_proto_msgTypes[19]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1207,7 +1316,7 @@ func (x *ListRecordingsResponse) String() string {
 func (*ListRecordingsResponse) ProtoMessage() {}
 
 func (x *ListRecordingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_messwerk_v1_meter_proto_msgTypes[19]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1220,7 +1329,7 @@ func (x *ListRecordingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRecordingsResponse.ProtoReflect.Descriptor instead.
 func (*ListRecordingsResponse) Descriptor() ([]byte, []int) {
-	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{19}
+	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *ListRecordingsResponse) GetRecordings() []*Recording {
@@ -1246,7 +1355,7 @@ type GetRecordingRequest struct {
 
 func (x *GetRecordingRequest) Reset() {
 	*x = GetRecordingRequest{}
-	mi := &file_messwerk_v1_meter_proto_msgTypes[20]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1258,7 +1367,7 @@ func (x *GetRecordingRequest) String() string {
 func (*GetRecordingRequest) ProtoMessage() {}
 
 func (x *GetRecordingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_messwerk_v1_meter_proto_msgTypes[20]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1271,7 +1380,7 @@ func (x *GetRecordingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRecordingRequest.ProtoReflect.Descriptor instead.
 func (*GetRecordingRequest) Descriptor() ([]byte, []int) {
-	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{20}
+	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *GetRecordingRequest) GetId() string {
@@ -1291,7 +1400,7 @@ type GetRecordingResponse struct {
 
 func (x *GetRecordingResponse) Reset() {
 	*x = GetRecordingResponse{}
-	mi := &file_messwerk_v1_meter_proto_msgTypes[21]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1303,7 +1412,7 @@ func (x *GetRecordingResponse) String() string {
 func (*GetRecordingResponse) ProtoMessage() {}
 
 func (x *GetRecordingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_messwerk_v1_meter_proto_msgTypes[21]
+	mi := &file_messwerk_v1_meter_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1316,7 +1425,7 @@ func (x *GetRecordingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRecordingResponse.ProtoReflect.Descriptor instead.
 func (*GetRecordingResponse) Descriptor() ([]byte, []int) {
-	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{21}
+	return file_messwerk_v1_meter_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *GetRecordingResponse) GetRecording() *Recording {
@@ -1355,21 +1464,26 @@ const file_messwerk_v1_meter_proto_rawDesc = "" +
 	"\tMeterMode\x126\n" +
 	"\bfunction\x18\x01 \x01(\x0e2\x1a.messwerk.v1.MeterFunctionR\bfunction\x12\x16\n" +
 	"\x06ranges\x18\x02 \x03(\tR\x06ranges\"\x13\n" +
-	"\x11WatchMeterRequest\"\xab\x02\n" +
+	"\x11WatchMeterRequest\"\xf4\x02\n" +
 	"\x12WatchMeterResponse\x12.\n" +
 	"\x05state\x18\x01 \x01(\x0e2\x18.messwerk.v1.DeviceStateR\x05state\x12\x18\n" +
 	"\aproblem\x18\x02 \x01(\tR\aproblem\x123\n" +
 	"\areading\x18\x03 \x01(\v2\x19.messwerk.v1.MeterReadingR\areading\x122\n" +
 	"\ahistory\x18\x04 \x01(\v2\x18.messwerk.v1.MeterPointsR\ahistory\x12,\n" +
 	"\x05modes\x18\x05 \x03(\v2\x16.messwerk.v1.MeterModeR\x05modes\x124\n" +
-	"\trecording\x18\x06 \x01(\v2\x16.messwerk.v1.RecordingR\trecording\"f\n" +
+	"\trecording\x18\x06 \x01(\v2\x16.messwerk.v1.RecordingR\trecording\x12)\n" +
+	"\x10interval_seconds\x18\a \x01(\x05R\x0fintervalSeconds\x12\x1c\n" +
+	"\tintervals\x18\b \x03(\x05R\tintervals\"f\n" +
 	"\x16SelectMeterModeRequest\x126\n" +
 	"\bfunction\x18\x01 \x01(\x0e2\x1a.messwerk.v1.MeterFunctionR\bfunction\x12\x14\n" +
 	"\x05range\x18\x02 \x01(\tR\x05range\"\x19\n" +
 	"\x17SelectMeterModeResponse\"5\n" +
 	"\x17SetMeterRelativeRequest\x12\x1a\n" +
 	"\brelative\x18\x01 \x01(\bR\brelative\"\x1a\n" +
-	"\x18SetMeterRelativeResponse\"\xbe\x02\n" +
+	"\x18SetMeterRelativeResponse\"3\n" +
+	"\x17SetMeterIntervalRequest\x12\x18\n" +
+	"\aseconds\x18\x01 \x01(\x05R\aseconds\"\x1a\n" +
+	"\x18SetMeterIntervalResponse\"\xe9\x02\n" +
 	"\tRecording\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x18\n" +
 	"\aversion\x18\x02 \x01(\x03R\aversion\x12\x12\n" +
@@ -1379,7 +1493,8 @@ const file_messwerk_v1_meter_proto_rawDesc = "" +
 	"\n" +
 	"started_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tstartedAt\x125\n" +
 	"\bended_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\aendedAt\x12\x16\n" +
-	"\x06points\x18\b \x01(\x03R\x06points\"+\n" +
+	"\x06points\x18\b \x01(\x03R\x06points\x12)\n" +
+	"\x10interval_seconds\x18\t \x01(\x05R\x0fintervalSeconds\"+\n" +
 	"\x15StartRecordingRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"N\n" +
 	"\x16StartRecordingResponse\x124\n" +
@@ -1430,12 +1545,13 @@ const file_messwerk_v1_meter_proto_rawDesc = "" +
 	"\x1bRECORDING_STATE_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17RECORDING_STATE_RUNNING\x10\x01\x12\x1c\n" +
 	"\x18RECORDING_STATE_FINISHED\x10\x02\x12\x1f\n" +
-	"\x1bRECORDING_STATE_INTERRUPTED\x10\x032\xbd\x06\n" +
+	"\x1bRECORDING_STATE_INTERRUPTED\x10\x032\x9e\a\n" +
 	"\fMeterService\x12O\n" +
 	"\n" +
 	"WatchMeter\x12\x1e.messwerk.v1.WatchMeterRequest\x1a\x1f.messwerk.v1.WatchMeterResponse0\x01\x12\\\n" +
 	"\x0fSelectMeterMode\x12#.messwerk.v1.SelectMeterModeRequest\x1a$.messwerk.v1.SelectMeterModeResponse\x12_\n" +
-	"\x10SetMeterRelative\x12$.messwerk.v1.SetMeterRelativeRequest\x1a%.messwerk.v1.SetMeterRelativeResponse\x12Y\n" +
+	"\x10SetMeterRelative\x12$.messwerk.v1.SetMeterRelativeRequest\x1a%.messwerk.v1.SetMeterRelativeResponse\x12_\n" +
+	"\x10SetMeterInterval\x12$.messwerk.v1.SetMeterIntervalRequest\x1a%.messwerk.v1.SetMeterIntervalResponse\x12Y\n" +
 	"\x0eStartRecording\x12\".messwerk.v1.StartRecordingRequest\x1a#.messwerk.v1.StartRecordingResponse\x12V\n" +
 	"\rStopRecording\x12!.messwerk.v1.StopRecordingRequest\x1a\".messwerk.v1.StopRecordingResponse\x12\\\n" +
 	"\x0fRenameRecording\x12#.messwerk.v1.RenameRecordingRequest\x1a$.messwerk.v1.RenameRecordingResponse\x12\\\n" +
@@ -1458,7 +1574,7 @@ func file_messwerk_v1_meter_proto_rawDescGZIP() []byte {
 }
 
 var file_messwerk_v1_meter_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_messwerk_v1_meter_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
+var file_messwerk_v1_meter_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
 var file_messwerk_v1_meter_proto_goTypes = []any{
 	(MeterFunction)(0),               // 0: messwerk.v1.MeterFunction
 	(RecordingState)(0),              // 1: messwerk.v1.RecordingState
@@ -1471,62 +1587,66 @@ var file_messwerk_v1_meter_proto_goTypes = []any{
 	(*SelectMeterModeResponse)(nil),  // 8: messwerk.v1.SelectMeterModeResponse
 	(*SetMeterRelativeRequest)(nil),  // 9: messwerk.v1.SetMeterRelativeRequest
 	(*SetMeterRelativeResponse)(nil), // 10: messwerk.v1.SetMeterRelativeResponse
-	(*Recording)(nil),                // 11: messwerk.v1.Recording
-	(*StartRecordingRequest)(nil),    // 12: messwerk.v1.StartRecordingRequest
-	(*StartRecordingResponse)(nil),   // 13: messwerk.v1.StartRecordingResponse
-	(*StopRecordingRequest)(nil),     // 14: messwerk.v1.StopRecordingRequest
-	(*StopRecordingResponse)(nil),    // 15: messwerk.v1.StopRecordingResponse
-	(*RenameRecordingRequest)(nil),   // 16: messwerk.v1.RenameRecordingRequest
-	(*RenameRecordingResponse)(nil),  // 17: messwerk.v1.RenameRecordingResponse
-	(*DeleteRecordingRequest)(nil),   // 18: messwerk.v1.DeleteRecordingRequest
-	(*DeleteRecordingResponse)(nil),  // 19: messwerk.v1.DeleteRecordingResponse
-	(*ListRecordingsRequest)(nil),    // 20: messwerk.v1.ListRecordingsRequest
-	(*ListRecordingsResponse)(nil),   // 21: messwerk.v1.ListRecordingsResponse
-	(*GetRecordingRequest)(nil),      // 22: messwerk.v1.GetRecordingRequest
-	(*GetRecordingResponse)(nil),     // 23: messwerk.v1.GetRecordingResponse
-	(*timestamppb.Timestamp)(nil),    // 24: google.protobuf.Timestamp
-	(DeviceState)(0),                 // 25: messwerk.v1.DeviceState
+	(*SetMeterIntervalRequest)(nil),  // 11: messwerk.v1.SetMeterIntervalRequest
+	(*SetMeterIntervalResponse)(nil), // 12: messwerk.v1.SetMeterIntervalResponse
+	(*Recording)(nil),                // 13: messwerk.v1.Recording
+	(*StartRecordingRequest)(nil),    // 14: messwerk.v1.StartRecordingRequest
+	(*StartRecordingResponse)(nil),   // 15: messwerk.v1.StartRecordingResponse
+	(*StopRecordingRequest)(nil),     // 16: messwerk.v1.StopRecordingRequest
+	(*StopRecordingResponse)(nil),    // 17: messwerk.v1.StopRecordingResponse
+	(*RenameRecordingRequest)(nil),   // 18: messwerk.v1.RenameRecordingRequest
+	(*RenameRecordingResponse)(nil),  // 19: messwerk.v1.RenameRecordingResponse
+	(*DeleteRecordingRequest)(nil),   // 20: messwerk.v1.DeleteRecordingRequest
+	(*DeleteRecordingResponse)(nil),  // 21: messwerk.v1.DeleteRecordingResponse
+	(*ListRecordingsRequest)(nil),    // 22: messwerk.v1.ListRecordingsRequest
+	(*ListRecordingsResponse)(nil),   // 23: messwerk.v1.ListRecordingsResponse
+	(*GetRecordingRequest)(nil),      // 24: messwerk.v1.GetRecordingRequest
+	(*GetRecordingResponse)(nil),     // 25: messwerk.v1.GetRecordingResponse
+	(*timestamppb.Timestamp)(nil),    // 26: google.protobuf.Timestamp
+	(DeviceState)(0),                 // 27: messwerk.v1.DeviceState
 }
 var file_messwerk_v1_meter_proto_depIdxs = []int32{
-	24, // 0: messwerk.v1.MeterReading.at:type_name -> google.protobuf.Timestamp
+	26, // 0: messwerk.v1.MeterReading.at:type_name -> google.protobuf.Timestamp
 	0,  // 1: messwerk.v1.MeterReading.function:type_name -> messwerk.v1.MeterFunction
 	0,  // 2: messwerk.v1.MeterMode.function:type_name -> messwerk.v1.MeterFunction
-	25, // 3: messwerk.v1.WatchMeterResponse.state:type_name -> messwerk.v1.DeviceState
+	27, // 3: messwerk.v1.WatchMeterResponse.state:type_name -> messwerk.v1.DeviceState
 	2,  // 4: messwerk.v1.WatchMeterResponse.reading:type_name -> messwerk.v1.MeterReading
 	3,  // 5: messwerk.v1.WatchMeterResponse.history:type_name -> messwerk.v1.MeterPoints
 	4,  // 6: messwerk.v1.WatchMeterResponse.modes:type_name -> messwerk.v1.MeterMode
-	11, // 7: messwerk.v1.WatchMeterResponse.recording:type_name -> messwerk.v1.Recording
+	13, // 7: messwerk.v1.WatchMeterResponse.recording:type_name -> messwerk.v1.Recording
 	0,  // 8: messwerk.v1.SelectMeterModeRequest.function:type_name -> messwerk.v1.MeterFunction
 	0,  // 9: messwerk.v1.Recording.function:type_name -> messwerk.v1.MeterFunction
 	1,  // 10: messwerk.v1.Recording.state:type_name -> messwerk.v1.RecordingState
-	24, // 11: messwerk.v1.Recording.started_at:type_name -> google.protobuf.Timestamp
-	24, // 12: messwerk.v1.Recording.ended_at:type_name -> google.protobuf.Timestamp
-	11, // 13: messwerk.v1.StartRecordingResponse.recording:type_name -> messwerk.v1.Recording
-	11, // 14: messwerk.v1.StopRecordingResponse.recording:type_name -> messwerk.v1.Recording
-	11, // 15: messwerk.v1.RenameRecordingResponse.recording:type_name -> messwerk.v1.Recording
-	11, // 16: messwerk.v1.ListRecordingsResponse.recordings:type_name -> messwerk.v1.Recording
-	11, // 17: messwerk.v1.GetRecordingResponse.recording:type_name -> messwerk.v1.Recording
+	26, // 11: messwerk.v1.Recording.started_at:type_name -> google.protobuf.Timestamp
+	26, // 12: messwerk.v1.Recording.ended_at:type_name -> google.protobuf.Timestamp
+	13, // 13: messwerk.v1.StartRecordingResponse.recording:type_name -> messwerk.v1.Recording
+	13, // 14: messwerk.v1.StopRecordingResponse.recording:type_name -> messwerk.v1.Recording
+	13, // 15: messwerk.v1.RenameRecordingResponse.recording:type_name -> messwerk.v1.Recording
+	13, // 16: messwerk.v1.ListRecordingsResponse.recordings:type_name -> messwerk.v1.Recording
+	13, // 17: messwerk.v1.GetRecordingResponse.recording:type_name -> messwerk.v1.Recording
 	3,  // 18: messwerk.v1.GetRecordingResponse.points:type_name -> messwerk.v1.MeterPoints
 	5,  // 19: messwerk.v1.MeterService.WatchMeter:input_type -> messwerk.v1.WatchMeterRequest
 	7,  // 20: messwerk.v1.MeterService.SelectMeterMode:input_type -> messwerk.v1.SelectMeterModeRequest
 	9,  // 21: messwerk.v1.MeterService.SetMeterRelative:input_type -> messwerk.v1.SetMeterRelativeRequest
-	12, // 22: messwerk.v1.MeterService.StartRecording:input_type -> messwerk.v1.StartRecordingRequest
-	14, // 23: messwerk.v1.MeterService.StopRecording:input_type -> messwerk.v1.StopRecordingRequest
-	16, // 24: messwerk.v1.MeterService.RenameRecording:input_type -> messwerk.v1.RenameRecordingRequest
-	18, // 25: messwerk.v1.MeterService.DeleteRecording:input_type -> messwerk.v1.DeleteRecordingRequest
-	20, // 26: messwerk.v1.MeterService.ListRecordings:input_type -> messwerk.v1.ListRecordingsRequest
-	22, // 27: messwerk.v1.MeterService.GetRecording:input_type -> messwerk.v1.GetRecordingRequest
-	6,  // 28: messwerk.v1.MeterService.WatchMeter:output_type -> messwerk.v1.WatchMeterResponse
-	8,  // 29: messwerk.v1.MeterService.SelectMeterMode:output_type -> messwerk.v1.SelectMeterModeResponse
-	10, // 30: messwerk.v1.MeterService.SetMeterRelative:output_type -> messwerk.v1.SetMeterRelativeResponse
-	13, // 31: messwerk.v1.MeterService.StartRecording:output_type -> messwerk.v1.StartRecordingResponse
-	15, // 32: messwerk.v1.MeterService.StopRecording:output_type -> messwerk.v1.StopRecordingResponse
-	17, // 33: messwerk.v1.MeterService.RenameRecording:output_type -> messwerk.v1.RenameRecordingResponse
-	19, // 34: messwerk.v1.MeterService.DeleteRecording:output_type -> messwerk.v1.DeleteRecordingResponse
-	21, // 35: messwerk.v1.MeterService.ListRecordings:output_type -> messwerk.v1.ListRecordingsResponse
-	23, // 36: messwerk.v1.MeterService.GetRecording:output_type -> messwerk.v1.GetRecordingResponse
-	28, // [28:37] is the sub-list for method output_type
-	19, // [19:28] is the sub-list for method input_type
+	11, // 22: messwerk.v1.MeterService.SetMeterInterval:input_type -> messwerk.v1.SetMeterIntervalRequest
+	14, // 23: messwerk.v1.MeterService.StartRecording:input_type -> messwerk.v1.StartRecordingRequest
+	16, // 24: messwerk.v1.MeterService.StopRecording:input_type -> messwerk.v1.StopRecordingRequest
+	18, // 25: messwerk.v1.MeterService.RenameRecording:input_type -> messwerk.v1.RenameRecordingRequest
+	20, // 26: messwerk.v1.MeterService.DeleteRecording:input_type -> messwerk.v1.DeleteRecordingRequest
+	22, // 27: messwerk.v1.MeterService.ListRecordings:input_type -> messwerk.v1.ListRecordingsRequest
+	24, // 28: messwerk.v1.MeterService.GetRecording:input_type -> messwerk.v1.GetRecordingRequest
+	6,  // 29: messwerk.v1.MeterService.WatchMeter:output_type -> messwerk.v1.WatchMeterResponse
+	8,  // 30: messwerk.v1.MeterService.SelectMeterMode:output_type -> messwerk.v1.SelectMeterModeResponse
+	10, // 31: messwerk.v1.MeterService.SetMeterRelative:output_type -> messwerk.v1.SetMeterRelativeResponse
+	12, // 32: messwerk.v1.MeterService.SetMeterInterval:output_type -> messwerk.v1.SetMeterIntervalResponse
+	15, // 33: messwerk.v1.MeterService.StartRecording:output_type -> messwerk.v1.StartRecordingResponse
+	17, // 34: messwerk.v1.MeterService.StopRecording:output_type -> messwerk.v1.StopRecordingResponse
+	19, // 35: messwerk.v1.MeterService.RenameRecording:output_type -> messwerk.v1.RenameRecordingResponse
+	21, // 36: messwerk.v1.MeterService.DeleteRecording:output_type -> messwerk.v1.DeleteRecordingResponse
+	23, // 37: messwerk.v1.MeterService.ListRecordings:output_type -> messwerk.v1.ListRecordingsResponse
+	25, // 38: messwerk.v1.MeterService.GetRecording:output_type -> messwerk.v1.GetRecordingResponse
+	29, // [29:39] is the sub-list for method output_type
+	19, // [19:29] is the sub-list for method input_type
 	19, // [19:19] is the sub-list for extension type_name
 	19, // [19:19] is the sub-list for extension extendee
 	0,  // [0:19] is the sub-list for field type_name
@@ -1544,7 +1664,7 @@ func file_messwerk_v1_meter_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_messwerk_v1_meter_proto_rawDesc), len(file_messwerk_v1_meter_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   22,
+			NumMessages:   24,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

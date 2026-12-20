@@ -48,6 +48,12 @@ On a Linux machine two kernel modules stand in for real video and sound hardware
 `modprobe vivid` makes TV inputs with every format and control, `modprobe
 snd-aloop` a sound card that hears itself.
 
+## Pictures of the pages
+
+`node scripts/screenshots.mjs` takes those in `docu/images` from the simulated
+instruments. Both servers have to run as above, and it needs Chrome or Edge. Take them
+again when the look changes.
+
 ## Generated code
 
 `npm run gen` in `webui/` writes it from `proto/` (`scripts/gen.mjs`); buf comes

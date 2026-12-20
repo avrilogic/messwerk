@@ -5,10 +5,12 @@ connected to, by cable or through USB/IP. No container: the service needs
 `/dev/bus/usb`, `/dev/video*` and `/dev/snd`, where devices come and go.
 
 ```sh
-deploy/build.sh                     # needs Node and Go; writes deploy/out/messwerk
-scp -r deploy <machine>:            # on the machine:
+deploy/build.sh                     # needs Node from 24 on and Go; writes deploy/out/messwerk
 sudo sh deploy/install.sh
 ```
+
+To build on another computer, copy the folder in between: `scp -r deploy <machine>:`.
+`GOARCH=arm64 deploy/build.sh` builds for a Raspberry Pi and the like.
 
 | `install.sh` puts | there |
 |---|---|

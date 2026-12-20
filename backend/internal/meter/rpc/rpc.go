@@ -5,6 +5,7 @@ package rpc
 import (
 	"context"
 	"math"
+	"time"
 	"uuid"
 
 	pb "messwerk/gen/messwerk/v1"
@@ -55,9 +56,11 @@ var states = map[meter.State]pb.RecordingState{
 func toRecording(d meter.Data, points int64) *pb.Recording {
 	return &pb.Recording{
 		Id: d.ID.String(), Version: d.Version, Name: d.Name, Function: functions[d.Function], State: states[d.State],
-		StartedAt: rpcx.Time(d.StartedAt), EndedAt: rpcx.Time(d.EndedAt), Points: points,
+		StartedAt: rpcx.Time(d.StartedAt), EndedAt: rpcx.Time(d.EndedAt), Points: points, IntervalSeconds: seconds(d.Interval),
 	}
 }
+
+func seconds(d time.Duration) int32 { return int32(d / time.Second) }
 
 func toPoints(list []meter.Point) *pb.MeterPoints {
 	p := &pb.MeterPoints{AtMs: make([]int64, len(list)), Value: make([]float64, len(list))}
@@ -75,9 +78,10 @@ func (h Handler) WatchMeter(ctx context.Context, _ *pb.WatchMeterRequest, stream
 	changes, end := h.Service.Watch()
 	defer end()
 	first := true
+	var sent time.Time // the newest point that went out
 	return rpcx.Watch(ctx, h.Stop, changes, func() error {
 		v := h.Service.View()
-		m := &pb.WatchMeterResponse{State: pb.DeviceState_DEVICE_STATE_AWAY, Problem: v.Status.Problem}
+		m := &pb.WatchMeterResponse{State: pb.DeviceState_DEVICE_STATE_AWAY, Problem: v.Status.Problem, IntervalSeconds: seconds(v.Interval)}
 		if v.Status.Ready {
 			m.State = pb.DeviceState_DEVICE_STATE_READY
 		}
@@ -92,10 +96,15 @@ func (h Handler) WatchMeter(ctx context.Context, _ *pb.WatchMeterRequest, stream
 		}
 		if first {
 			first = false
-			m.History = toPoints(h.Service.History())
+			for _, d := range meter.Intervals {
+				m.Intervals = append(m.Intervals, seconds(d))
+			}
 			for _, mode := range meter.Modes {
 				m.Modes = append(m.Modes, &pb.MeterMode{Function: functions[mode.Function], Ranges: mode.Ranges})
 			}
+		}
+		if points := h.Service.History(sent); len(points) > 0 {
+			m.History, sent = toPoints(points), points[len(points)-1].At
 		}
 		return stream.Send(m)
 	})
@@ -117,6 +126,13 @@ func (h Handler) SetMeterRelative(ctx context.Context, r *pb.SetMeterRelativeReq
 		return nil, err
 	}
 	return &pb.SetMeterRelativeResponse{}, nil
+}
+
+func (h Handler) SetMeterInterval(_ context.Context, r *pb.SetMeterIntervalRequest) (*pb.SetMeterIntervalResponse, error) {
+	if err := h.Service.SetInterval(time.Duration(r.Seconds) * time.Second); err != nil {
+		return nil, err
+	}
+	return &pb.SetMeterIntervalResponse{}, nil
 }
 
 func (h Handler) StartRecording(_ context.Context, r *pb.StartRecordingRequest) (*pb.StartRecordingResponse, error) {

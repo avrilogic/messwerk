@@ -15,7 +15,7 @@
 	import LineChart from '#lib/components/LineChart.svelte';
 	import { csv, download, fileName } from '#lib/download.js';
 	import { MeterFunction } from '#lib/gen/messwerk/v1/meter_pb.js';
-	import { look, share } from '#lib/meter/meter.js';
+	import { gapOf, interval, look, share, spans, spanText } from '#lib/meter/meter.js';
 	import { MeterView } from '#lib/meter/meter.svelte.js';
 	import PointsTable from '#lib/meter/PointsTable.svelte';
 	import NameDialog from '#lib/recordings/NameDialog.svelte';
@@ -54,8 +54,11 @@
 		return act(() => meters.selectMeterMode({ function: f, range: r }));
 	};
 
-	let chosen = $state<'measure' | 'range' | 'curve'>('measure');
-	let minutes = $state(2);
+	let chosen = $state<'measure' | 'range' | 'interval' | 'curve'>('measure');
+	// How much of the curve is shown: what was chosen, if the interval still offers it.
+	let length = $state(0);
+	const offered = $derived(spans(view.interval));
+	const span = $derived(offered.includes(length) ? length : (offered[1] ?? offered[0]!));
 	let table = $state(false);
 	const points = $derived(reading ? now.points : []);
 	const end = $derived(now.points.at(-1)?.t ?? Date.now());
@@ -132,7 +135,7 @@
 				{#if table}
 					<PointsTable {points} {unit} />
 				{:else}
-					<LineChart fill {points} {unit} from={end - minutes * 60_000} to={end} label="{look(mode).label} over time" />
+					<LineChart fill {points} {unit} from={end - span} to={end} gap={gapOf(view.interval)} label="{look(mode).label} over time" />
 				{/if}
 			</div>
 		</div>
@@ -145,7 +148,8 @@
 			onclick={() => (chosen = 'measure')}
 		/>
 		<Box name="Range" value={range || 'Auto'} chosen={chosen === 'range'} onclick={() => (chosen = 'range')} />
-		<Box name="Curve" value="{minutes} min" chosen={chosen === 'curve'} onclick={() => (chosen = 'curve')} />
+		<Box name="Interval" value={interval(view.interval)} chosen={chosen === 'interval'} onclick={() => (chosen = 'interval')} />
+		<Box name="Curve" value={spanText(span)} chosen={chosen === 'curve'} onclick={() => (chosen = 'curve')} />
 	{/snippet}
 	{#snippet panel()}
 		{#if chosen === 'measure'}
@@ -186,10 +190,28 @@
 			{:else}
 				<p class="px-0.5 text-muted-foreground">This measurement has only one range.</p>
 			{/if}
+		{:else if chosen === 'interval'}
+			<Operate>
+				<Keys title="Interval" beside={2}>
+					{#each view.intervals as s (s)}
+						<Key
+							value={interval(s)}
+							pressed={view.interval === s}
+							disabled={!!rec}
+							onclick={() => act(() => meters.setMeterInterval({ seconds: s }))}
+						/>
+					{/each}
+				</Keys>
+			</Operate>
+			<p class="px-0.5 text-muted-foreground">
+				{rec
+					? 'It stays as it is while a recording runs.'
+					: 'How often a reading goes into the curve and into a recording. The display shows every one.'}
+			</p>
 		{:else}
 			<Keys title="Curve" beside={2}>
-				{#each [1, 2, 5, 10] as m (m)}
-					<Key value="{m} min" pressed={minutes === m} onclick={() => (minutes = m)} />
+				{#each offered as s (s)}
+					<Key value={spanText(s)} pressed={span === s} onclick={() => (length = s)} />
 				{/each}
 			</Keys>
 			<Keys across={2}>
@@ -226,5 +248,6 @@
 		toast.success('Recording. You can close the browser.');
 	}}
 >
-	It goes on until you stop it, also with the browser closed. The kind of measurement stays as it is meanwhile.
+	It takes {view.interval ? `a reading every ${interval(view.interval)}` : 'every reading, about two a second'}, until you stop it, also with
+	the browser closed. The kind of measurement and the interval stay as they are meanwhile.
 </NameDialog>

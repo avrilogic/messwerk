@@ -119,7 +119,7 @@ work (`docu/updates.md`).
 - A task is done when the checks in `CLAUDE.md` pass.
 - Files written by an older version stay readable. A field that is missing has
   a sensible default.
-- Commit and push only when Jean asks.
+- Commit and push only when the maintainer asks.
 
 ## Governance
 

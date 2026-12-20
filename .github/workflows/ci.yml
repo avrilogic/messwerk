@@ -1,5 +1,5 @@
-# The checks of CLAUDE.md on every push and pull request. Runs on the local
-# Gitea's runner, one job at a time, so each job does all it can in one place.
+# The checks of CLAUDE.md on every push and pull request. Runs on GitHub and on
+# Gitea. Only two jobs, for a runner that does one at a time.
 name: CI
 
 on:

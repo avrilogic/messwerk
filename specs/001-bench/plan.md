@@ -20,7 +20,7 @@ devices for development and for the API tests.
 - **Streams, not polling.** `WatchMeter` and `WatchScope` send the newest state; a slow
   browser skips frames. A stream ends after ten minutes and the page opens the next one,
   so an ended session does not live on in it.
-- **A capture is one large USB transfer.** It is queued on the Orange Pi and filled there
+- **A capture is one large USB transfer.** It is queued on the board and filled there
   at full speed. The network only carries it afterwards, so no samples are lost.
 - **Firmware** for the oscilloscope: `sigrok-firmware-fx2lafw` from the distribution
   (GPL, in the device's RAM only). It is not part of this repo.
@@ -32,4 +32,4 @@ devices for development and for the API tests.
 | Deviation | Why |
 |---|---|
 | `TimePerDiv` etc. live in memory, not in the database | Settings of an instrument, not data. After a restart it starts with defaults, like the real thing |
-| PostgreSQL 18 on `usb-vm` instead of 19 | what Ubuntu 26.04 ships; nothing here needs 19 |
+| PostgreSQL 18 instead of 19 | what Ubuntu 26.04 ships; nothing here needs 19 |

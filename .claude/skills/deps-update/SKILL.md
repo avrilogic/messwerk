@@ -54,4 +54,4 @@ a package of the web app also look at every page in the browser, as a phone
 
 Say in a few lines: what was vulnerable or old, what it is now, whether our
 code reached it, what had to change in the code, and what is left. Commit,
-push and merge only when Jean says so: that is his decision.
+push and merge only when the maintainer says so.

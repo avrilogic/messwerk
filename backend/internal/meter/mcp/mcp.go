@@ -20,8 +20,8 @@ func Register(s *mcpx.Server, m *meter.Service) {
 	mcpx.Read(s, "meter_read", "Read the multimeter: the next reading, or every reading of some seconds with minimum, maximum and mean. "+
 		"Values are in V, A, Ω, F or °C; null means overload (the display shows OL). There are about two readings a second.", t.read)
 	mcpx.Operate(s, "meter_set", "Switch the multimeter to another kind of measurement or range and return the first reading after it. This takes two to four seconds. "+
-		"For current the red lead has to be moved to another socket by a person first.", t.set)
-	mcpx.Operate(s, "meter_record", "Start or stop a recording of the multimeter. It goes on by itself, also for days.", t.record)
+		"For current the red lead has to be moved to another socket by a person first. It also sets how often a reading goes into recordings.", t.set)
+	mcpx.Operate(s, "meter_record", "Start or stop a recording of the multimeter. It goes on by itself, also for days; for a long one set a longer interval with meter_set first.", t.record)
 	mcpx.Read(s, "meter_recordings", "List the newest recordings of the multimeter, or read one of them.", t.recordings)
 }
 
@@ -137,6 +137,7 @@ type setIn struct {
 	Function meter.Function `json:"function,omitempty" jsonschema:"volt_dc, volt_ac, milliamp_dc, milliamp_ac, amp_dc, amp_ac, ohm, continuity, diode, capacitance or temperature; leave it out to keep it"`
 	Range    string         `json:"range,omitempty" jsonschema:"volt: 60 mV, 600 mV, 6 V, 60 V, 600 V (dc also 800 V); milliamp: 60 mA, 600 mA; ohm: 600 Ω, 6 kΩ, 60 kΩ, 600 kΩ, 6 MΩ, 60 MΩ; leave it out for automatic"`
 	Relative *bool          `json:"relative,omitempty" jsonschema:"true: count from the present value on; false: from zero again"`
+	Interval *int           `json:"interval_s,omitempty" jsonschema:"seconds between two points of the curve and of recordings, up to 86400; 0 for every reading, about two a second. Not while a recording runs"`
 }
 
 func (t tools) set(ctx context.Context, in setIn) (any, error) {
@@ -155,6 +156,11 @@ func (t tools) set(ctx context.Context, in setIn) (any, error) {
 			return nil, err
 		}
 	}
+	if in.Interval != nil {
+		if err := t.SetInterval(time.Duration(*in.Interval) * time.Second); err != nil {
+			return nil, err
+		}
+	}
 	return t.read(ctx, readIn{})
 }
 
@@ -163,13 +169,14 @@ type recording struct {
 	Name     string         `json:"name"`
 	Function meter.Function `json:"function"`
 	State    meter.State    `json:"state"`
+	Interval int            `json:"interval_s"`
 	Started  time.Time      `json:"started"`
 	Ended    *time.Time     `json:"ended,omitempty"`
 	Curve    *curve         `json:"curve,omitempty"`
 }
 
 func toRecording(d meter.Data) recording {
-	r := recording{ID: d.ID.String(), Name: d.Name, Function: d.Function, State: d.State, Started: d.StartedAt}
+	r := recording{ID: d.ID.String(), Name: d.Name, Function: d.Function, State: d.State, Interval: int(d.Interval / time.Second), Started: d.StartedAt}
 	if !d.EndedAt.IsZero() {
 		r.Ended = &d.EndedAt
 	}

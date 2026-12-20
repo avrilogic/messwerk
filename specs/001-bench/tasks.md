@@ -9,6 +9,6 @@
 - [x] T07 Wiring, configuration, migration
 - [x] T08 API tests
 - [x] T09 Pages: oscilloscope, multimeter, recordings
-- [x] T10 `deploy/` and installation on `usb-vm`
+- [x] T10 `deploy/` and installation on the machine with the devices
 - [ ] T11 Test with the real devices (2026-12-20: everything but a real signal on the oscilloscope and loading the firmware after plugging it in)
 - [x] T12 Documentation

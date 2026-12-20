@@ -11,7 +11,7 @@ on:
     paths:
       - '**/package-lock.json'
       - '**/go.sum'
-      - '.gitea/workflows/audit.yml'
+      - '.github/workflows/audit.yml'
       - 'scripts/deps.mjs'
   workflow_dispatch:
 

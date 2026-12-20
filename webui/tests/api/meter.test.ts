@@ -53,6 +53,46 @@ describe('switching', () => {
 	});
 });
 
+describe('the interval', () => {
+	it('thins out the curve and recordings, not the display', async () => {
+		await me.meters.selectMeterMode({ function: MeterFunction.VOLT_DC });
+		const first = await watch((m) => m.reading?.function === MeterFunction.VOLT_DC);
+		expect(first.intervalSeconds).toBe(0);
+		expect(first.intervals).toEqual([...first.intervals].sort((a, b) => a - b));
+		await me.meters.setMeterInterval({ seconds: 3600 });
+		expect((await watch((m) => m.intervalSeconds === 3600, other)).intervalSeconds).toBe(3600);
+
+		const { recording } = await me.meters.startRecording({ name: 'Slow' });
+		const id = recording!.id;
+		expect(recording!.intervalSeconds).toBe(3600);
+		await watch((m) => Number(m.recording?.points ?? 0) === 1);
+		const then = (await watch((m) => !!m.reading)).reading!.at!;
+		await watch((m) => m.reading!.at!.seconds > then.seconds + 1n);
+		await refused(me.meters.setMeterInterval({ seconds: 0 }), Code.FailedPrecondition);
+		await me.meters.stopRecording({ id });
+		const read = await me.meters.getRecording({ id });
+		expect(read.recording!.intervalSeconds).toBe(3600);
+		expect(read.points!.value).toHaveLength(1);
+
+		await refused(me.meters.setMeterInterval({ seconds: -1 }), Code.InvalidArgument);
+		await refused(me.meters.setMeterInterval({ seconds: 86_401 }), Code.InvalidArgument);
+		await me.meters.setMeterInterval({ seconds: 0 });
+	});
+
+	it('sends what is added to the curve', async () => {
+		let points = 0;
+		await seen(
+			(signal) => me.meters.watchMeter({}, { signal }),
+			(m) => {
+				const n = m.history?.atMs.length ?? 0;
+				if (points) expect(n).toBeLessThanOrEqual(2);
+				points += n;
+				return points > 0 && n === 1 && points > 2;
+			}
+		);
+	});
+});
+
 describe('a recording', () => {
 	it('runs by itself and can be read later', async () => {
 		await me.meters.selectMeterMode({ function: MeterFunction.VOLT_DC });

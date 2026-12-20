@@ -4,21 +4,22 @@ What it is: README.md. Principles: `.specify/memory/constitution.md`; read it
 before changing behaviour, above all principle II (the core knows no
 technology). How the parts fit: `docu/architecture.md`.
 
-Repository: `https://code.jeanavril.com/jean/messwerk` (private, branch `master`).
-There is no image: the program runs as a service next to the devices
-(`docu/installation.md`).
+Branch `master`. There is no container image: the program runs as a service next
+to the devices (`docu/installation.md`).
 
 ## Rules
 
 - Documentation, UI text and comments in English; Mermaid where a diagram
   helps.
-- Commit and push only when Jean says so. Creating the repo, CI secrets and
-  deployments follow the playbooks in Jean's `context` repo and need Jean's
-  word each.
+- Commit and push only when the maintainer says so. CI secrets, releases and
+  deployments need their word each.
 - Features go through Spec Kit: `/speckit-specify`, `/speckit-plan`,
   `/speckit-tasks`, `/speckit-implement`.
 - No secrets in the repo.
 - Every input field gets the no-fill attributes (`webui/src/lib/no-fill.ts`).
+- A list to choose from is always the select of shadcn-svelte, never the
+  browser's `<select>`: `bench/Pick` and `bench/Turn` at the instruments,
+  `components/ui/select` elsewhere.
 - Forms: `createForm` (`webui/src/lib/form.ts`), `FormField` and a Valibot schema
   in `<module>/schema.ts`; state in the address: `useSearchParams` of runed
   (`docu/architecture.md`).

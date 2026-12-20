@@ -3,7 +3,9 @@ package meter
 import (
 	"context"
 	"log/slog"
+	"slices"
 	"sync"
+	"time"
 	"uuid"
 
 	"messwerk/internal/kernel"
@@ -12,21 +14,24 @@ import (
 const (
 	defaultPage = 25
 	maxPage     = 100
-	// maxHistory is about ten minutes at two readings a second.
+	// maxHistory is about ten minutes at two readings a second, and the longer
+	// the interval, the more.
 	maxHistory = 1200
 )
 
 // Service holds the use cases and the present state of the one meter.
 type Service struct {
-	Device Device
-	Store  Store
-	Now    kernel.Clock
-	NewID  kernel.IDs
+	Device   Device
+	Store    Store
+	Settings Settings
+	Now      kernel.Clock
+	NewID    kernel.IDs
 
 	mu       sync.Mutex
 	status   Status
 	reading  *Reading
 	history  []Point // all of one function
+	pace     pace    // which readings go into history and running
 	measured Function
 	running  *Recording
 	points   int64 // of running
@@ -38,6 +43,17 @@ func (s *Service) Run(ctx context.Context) {
 	if err := s.interrupt(); err != nil {
 		slog.Error("end the recordings of the last run", "err", err)
 	}
+	every, err := s.Settings.Interval()
+	if err == nil {
+		err = checkInterval(every)
+	}
+	if err != nil {
+		slog.Error("read the interval of the multimeter; taking every reading", "err", err)
+		every = 0
+	}
+	s.mu.Lock()
+	s.pace = pace{every: every}
+	s.mu.Unlock()
 	s.Device.Run(ctx, s.setStatus, s.take)
 }
 
@@ -73,15 +89,18 @@ func (s *Service) take(r Reading) {
 	s.mu.Lock()
 	if s.measured != r.Function {
 		s.history, s.measured = nil, r.Function
+		s.pace.restart()
 	}
 	s.reading = &r
-	if len(s.history) == maxHistory {
-		s.history = s.history[1:]
-	}
-	s.history = append(s.history, r.point())
 	var into uuid.UUID
-	if s.running != nil && s.running.Takes(r) {
-		into = s.running.d.ID
+	if s.pace.takes(r.At) {
+		if len(s.history) == maxHistory {
+			s.history = s.history[1:]
+		}
+		s.history = append(s.history, r.point())
+		if s.running != nil && s.running.Takes(r) {
+			into = s.running.d.ID
+		}
 	}
 	s.mu.Unlock()
 
@@ -130,6 +149,8 @@ func (s *Service) Watch() (<-chan struct{}, func()) {
 type View struct {
 	Status  Status
 	Reading *Reading
+	// Interval is the time between two points of the curve; 0: every reading.
+	Interval time.Duration
 	// Running is the recording that runs.
 	Running *Summary
 }
@@ -138,18 +159,45 @@ type View struct {
 func (s *Service) View() View {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	v := View{Status: s.status, Reading: s.reading}
+	v := View{Status: s.status, Reading: s.reading, Interval: s.pace.every}
 	if s.running != nil {
 		v.Running = &Summary{Data: s.running.d, Points: s.points}
 	}
 	return v
 }
 
-// History returns the last minutes of the present function.
-func (s *Service) History() []Point {
+// History returns the curve of the present function, or only what came after
+// a time.
+func (s *Service) History(after time.Time) []Point {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return append([]Point(nil), s.history...)
+	i := len(s.history)
+	for i > 0 && s.history[i-1].At.After(after) {
+		i--
+	}
+	return slices.Clone(s.history[i:])
+}
+
+// SetInterval sets how often a reading goes into the curve and into
+// recordings. The display goes on showing every one.
+func (s *Service) SetInterval(d time.Duration) error {
+	if err := checkInterval(d); err != nil {
+		return err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if d == s.pace.every {
+		return nil
+	}
+	if s.running != nil {
+		return kernel.Fail(kernel.Precondition, "a recording is running; stop it before you change the interval")
+	}
+	if err := s.Settings.SaveInterval(d); err != nil {
+		return err
+	}
+	s.pace = pace{every: d}
+	s.tell()
+	return nil
 }
 
 // Select switches the meter.
@@ -180,12 +228,12 @@ func (s *Service) Relative(ctx context.Context, on bool) error {
 // Start records the present function from now on.
 func (s *Service) Start(name string) (*Recording, error) {
 	s.mu.Lock()
-	now := s.reading
+	now, every := s.reading, s.pace.every
 	s.mu.Unlock()
 	if now == nil {
 		return nil, kernel.Fail(kernel.Precondition, "the multimeter shows nothing that could be recorded")
 	}
-	r, err := NewRecording(s.NewID(), name, now.Function, s.Now())
+	r, err := NewRecording(s.NewID(), name, now.Function, every, s.Now())
 	if err != nil {
 		return nil, err
 	}
@@ -196,6 +244,7 @@ func (s *Service) Start(name string) (*Recording, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.running, s.points = r, 0
+	s.pace.restart() // its first point is not an interval away
 	s.tell()
 	return r, nil
 }

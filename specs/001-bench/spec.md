@@ -2,10 +2,10 @@
 
 **Status**: in work · **Date**: 2026-12-20
 
-Jean has two Hantek instruments that only come with Windows programs: the USB
-multimeter 365 and the two-channel USB oscilloscope DSO-6022BL. Both hang on an
-Orange Pi at the bench and reach the VM `usb-vm` through steckwerk. messwerk runs
-there and makes both usable from any browser in the house.
+Two Hantek instruments only come with Windows programs: the USB multimeter 365 and
+the two-channel USB oscilloscope DSO-6022BL. Both hang on a small board at the bench
+and reach a virtual machine over USB/IP. messwerk runs there and makes both usable
+from any browser in the house.
 
 ## User stories
 
@@ -33,7 +33,7 @@ there and makes both usable from any browser in the house.
    - One recording at a time; while it runs, the kind of measurement stays as it is.
    - If the service stops, the recording ends as "interrupted" and keeps its points.
    - Others do not see my recordings.
-7. **Devices come and go (P1).** Pulled out, or the Orange Pi off: the page says so and
+7. **Devices come and go (P1).** Pulled out, or the board they hang on is off: the page says so and
    goes on by itself when the device is back. The oscilloscope needs its firmware after
    every plugging in; the service loads it.
 

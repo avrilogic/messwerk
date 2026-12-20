@@ -24,6 +24,26 @@ const (
 	overload = "OL"
 )
 
+// Settings implements meter.Settings; it is the path of the file.
+type Settings string
+
+var _ meter.Settings = Settings("")
+
+// content is the file: the interval in seconds, so that a person can read it.
+type content struct{ IntervalSeconds int }
+
+// Interval implements meter.Settings.
+func (s Settings) Interval() (time.Duration, error) {
+	var c content
+	_, err := files.Read(string(s), &c)
+	return time.Duration(c.IntervalSeconds) * time.Second, err
+}
+
+// SaveInterval implements meter.Settings.
+func (s Settings) SaveInterval(d time.Duration) error {
+	return files.Write(string(s), content{int(d / time.Second)})
+}
+
 // Store implements meter.Store. The service is the only one that writes into
 // the folder, so a mutex is enough.
 type Store struct {

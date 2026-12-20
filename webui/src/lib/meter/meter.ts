@@ -35,6 +35,35 @@ export const recordingStates: Record<RecordingState, { label: string; ink: strin
 	[RecordingState.INTERRUPTED]: { label: 'Interrupted', ink: 'text-warning' }
 };
 
+/** "10 s", "5 min": time between two points. 0 is every reading, and the meter takes two a second. */
+export function interval(seconds: number): string {
+	if (seconds <= 0) return '2 per s';
+	if (seconds % 3600 === 0) return `${seconds / 3600} h`;
+	if (seconds % 60 === 0) return `${seconds / 60} min`;
+	return `${seconds} s`;
+}
+
+const minute = 60_000;
+const hour = 60 * minute;
+const day = 24 * hour;
+const lengths = [1, 2, 5, 10, 20, 30].map((n) => n * minute).concat([1, 2, 3, 6, 12].map((n) => n * hour), [1, 2, 3, 7, 14, 30, 90].map((n) => n * day));
+
+/** How much of the curve can be shown, in milliseconds: from some 100 points up to all that the server keeps. */
+export function spans(seconds: number): number[] {
+	const every = seconds > 0 ? seconds * 1000 : 500;
+	const fit = lengths.filter((l) => l >= every * 100 && l <= every * 1200);
+	return fit.length ? fit : [every * 100];
+}
+
+/** "10 min", "6 h", "3 d". */
+export function spanText(ms: number): string {
+	const [size, unit] = ms % day === 0 ? [day, 'd'] : ms % hour === 0 ? [hour, 'h'] : [minute, 'min'];
+	return `${Math.round(ms / size)} ${unit}`;
+}
+
+/** Milliseconds without a point that are a gap in the curve. */
+export const gapOf = (seconds: number) => Math.max(5_000, seconds * 2_500);
+
 export interface Point {
 	/** Milliseconds since 1970. */
 	t: number;

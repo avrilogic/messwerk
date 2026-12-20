@@ -9,7 +9,7 @@
 	import { csv, download, fileName } from '#lib/download.js';
 	import { when } from '#lib/format.js';
 	import { RecordingState, type Recording } from '#lib/gen/messwerk/v1/meter_pb.js';
-	import { look, recordingStates, summary, toPoints, type Point } from '#lib/meter/meter.js';
+	import { gapOf, interval, look, recordingStates, summary, toPoints, type Point } from '#lib/meter/meter.js';
 	import PointsTable from '#lib/meter/PointsTable.svelte';
 	import Changes from '#lib/recordings/Changes.svelte';
 	import { duration, si } from '#lib/units.js';
@@ -58,13 +58,13 @@
 	{#if recording}
 		<p class="shrink-0 bg-strip px-3 pb-2 text-muted-foreground">
 			<span class={condition!.ink}>{condition!.label}</span>, {look(recording.function).label}, {when(recording.startedAt)},
-			{duration((to - from) / 1000)}, {points.length} points
+			{duration((to - from) / 1000)}, {points.length} points{recording.intervalSeconds ? `, every ${interval(recording.intervalSeconds)}` : ''}
 		</p>
 		<div class="min-h-0 flex-1 bg-screen {table ? 'overflow-y-auto' : ''}">
 			{#if table}
 				<PointsTable {points} {unit} most={2000} />
 			{:else}
-				<LineChart fill {points} {unit} {from} {to} elapsed label="{look(recording.function).label} over time" />
+				<LineChart fill {points} {unit} {from} {to} elapsed gap={gapOf(recording.intervalSeconds)} label="{look(recording.function).label} over time" />
 			{/if}
 		</div>
 		<dl class="flex shrink-0 justify-between bg-strip px-3 py-2 text-[0.9375rem]">

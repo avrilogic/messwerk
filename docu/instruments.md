@@ -7,6 +7,8 @@ on real hardware yet.
 
 ## Hantek 365 (multimeter)
 
+![The multimeter with its curve](images/meter-desktop.png)
+
 USB `0483:5722`, HID with 64-byte packets: write to endpoint `0x02`, read from
 `0x81`. Based on [mp035/hantek-365](https://github.com/mp035/hantek-365) and
 [an article on Habr](https://habr.com/ru/articles/903458/).
@@ -24,6 +26,11 @@ USB `0483:5722`, HID with 64-byte packets: write to endpoint `0x02`, read from
   (temperature 2.5 s).
 - The device loses a key now and then. So a range is checked and tried again.
 - A change therefore takes two to four seconds. The device is no faster.
+- It has no setting for how often it measures: about two readings a second, always. The
+  **interval** on the page is messwerk's own (`internal/meter/interval.go`): the display
+  shows every reading, the curve and recordings take the one nearest to each step. The
+  last 1200 points make the curve, so ten minutes with every reading and 50 days with one
+  an hour.
 
 ## Hantek DSO-6022BL (oscilloscope)
 
@@ -71,6 +78,8 @@ device is plugged in, so pull it out and plug it in again after pressing.
 
 ## Logic analyzer
 
+![A decoded I²C message](images/logic-desktop.png)
+
 Every box with a bare FX2 chip that streams its pins: the 6022BL at *P*, the
 small boards sold as "24 MHz 8 channels", and the first Saleae Logic.
 
@@ -96,6 +105,8 @@ The decoders (`uart.go`, `i2c.go`, `spi.go`) are part of the core and know no
 hardware. The one for UART finds out the speed if nobody says it.
 
 ## Video
+
+![The live picture and the settings of a camera](images/video-desktop.png)
 
 Everything that Linux offers as a capture device under `/dev/video*`. messwerk
 asks the driver what there is (inputs, TV standards, formats, sizes, controls) and

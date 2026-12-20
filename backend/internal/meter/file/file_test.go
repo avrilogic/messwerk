@@ -17,7 +17,7 @@ var start = time.Date(2026, 1, 2, 3, 4, 5, 678000, time.UTC)
 
 func begin(t *testing.T, s *file.Store, name string) *meter.Recording {
 	t.Helper()
-	r, err := meter.NewRecording(uuid.NewV7(), name, meter.VoltDC, start)
+	r, err := meter.NewRecording(uuid.NewV7(), name, meter.VoltDC, 10*time.Second, start)
 	if err == nil {
 		err = s.Insert(r)
 	}
@@ -46,7 +46,7 @@ func TestLifeOfARecording(t *testing.T) {
 	id := r.Data().ID
 
 	// One multimeter, one running recording.
-	second, err := meter.NewRecording(uuid.NewV7(), "two", meter.Ohm, start)
+	second, err := meter.NewRecording(uuid.NewV7(), "two", meter.Ohm, 0, start)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -79,7 +79,7 @@ func TestLifeOfARecording(t *testing.T) {
 		t.Fatalf("read back %+v, want %+v (%v)", stale, r, err)
 	}
 	r = finish(t, s, r)
-	if d := r.Data(); d.Version != 2 || d.State != meter.Finished || !d.EndedAt.Equal(start.Add(time.Minute)) {
+	if d := r.Data(); d.Version != 2 || d.State != meter.Finished || d.Interval != 10*time.Second || !d.EndedAt.Equal(start.Add(time.Minute)) {
 		t.Errorf("saved %+v", d)
 	}
 	if got, err := s.Points(id); err != nil || !reflect.DeepEqual(got, want) {
@@ -133,5 +133,18 @@ func TestList(t *testing.T) {
 	second, _ := page(last)
 	if first != "32" || second != "1" {
 		t.Errorf("pages %q, %q", first, second)
+	}
+}
+
+func TestSettings(t *testing.T) {
+	s := file.Settings(filepath.Join(t.TempDir(), "meter.json"))
+	if d, err := s.Interval(); d != 0 || err != nil {
+		t.Errorf("before the first one: %v %v", d, err)
+	}
+	if err := s.SaveInterval(5 * time.Minute); err != nil {
+		t.Fatal(err)
+	}
+	if d, err := s.Interval(); d != 5*time.Minute || err != nil {
+		t.Errorf("%v %v", d, err)
 	}
 }

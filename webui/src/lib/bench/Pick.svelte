@@ -1,8 +1,10 @@
 <script lang="ts" generics="T extends string | number">
 	// A key that opens a list to choose from.
-	import { noFill } from '#lib/no-fill.js';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import { Select } from 'bits-ui';
 	import { cn } from '#lib/utils.js';
 	import { keyLook } from './look.js';
+	import Options from './Options.svelte';
 
 	let {
 		name,
@@ -18,20 +20,16 @@
 		disabled?: boolean;
 	} = $props();
 	const i = $derived(options.findIndex((o) => o.value === value));
+	const text = $derived(options[i]?.label ?? '–');
 </script>
 
-<!-- The list lies over the key without being seen: so it is the browser's own,
-     which every phone shows in its best way. -->
-<div class={cn(keyLook(false), 'has-disabled:pointer-events-none has-disabled:opacity-45 has-focus-visible:ring-2 has-focus-visible:ring-ring')}>
-	<span class="max-w-full truncate text-xs/4 opacity-75 wide:text-sm/5">{name}</span>
-	<span class="max-w-full truncate text-base/5 font-semibold">{options[i]?.label ?? '–'}</span>
-	<select
-		aria-label={name}
-		class="absolute inset-0 size-full cursor-pointer appearance-none bg-popover text-base opacity-0"
-		{disabled}
-		{...noFill()}
-		bind:value={() => String(i), (v) => onchange(options[Number(v)]!.value)}
-	>
-		{#each options as o, n (n)}<option value={String(n)}>{o.label}</option>{/each}
-	</select>
-</div>
+<Select.Root type="single" {disabled} bind:value={() => String(i), (v) => onchange(options[Number(v)]!.value)}>
+	<Select.Trigger class={cn(keyLook(false), 'data-[state=open]:bg-accent')} aria-label="{name}: {text}">
+		<span class="max-w-full truncate text-xs/4 opacity-75 wide:text-sm/5">{name}</span>
+		<span class="flex max-w-full items-center gap-1 text-base/5 font-semibold">
+			<span class="truncate">{text}</span>
+			<ChevronDown class="size-3.5 shrink-0 opacity-60" aria-hidden="true" />
+		</span>
+	</Select.Trigger>
+	<Options texts={options.map((o) => o.label)} />
+</Select.Root>

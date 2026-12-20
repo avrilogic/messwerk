@@ -1,9 +1,11 @@
 <script lang="ts">
 	// The control that turns the chosen value: press − and + (and hold them),
 	// pull the wheel between them sideways, or tap it to choose or write.
+	import { Select } from 'bits-ui';
 	import { tick } from 'svelte';
 	import { usable } from '#lib/access/Operate.svelte';
 	import { noFill } from '#lib/no-fill.js';
+	import Options from './Options.svelte';
 	import type { Turning } from './turning.js';
 
 	let { turning, disabled: off = false }: { turning: Turning; disabled?: boolean } = $props();
@@ -64,12 +66,17 @@
 		pulled = 0;
 	}
 
-	let select = $state<HTMLSelectElement>();
+	let wheel = $state<HTMLElement>();
+	let trigger = $state<HTMLElement | null>(null);
+	let listing = $state(false);
 	let input = $state<HTMLInputElement>();
 	let writing = $state(false);
 	async function open() {
-		if (turning.list) select?.showPicker();
-		else if (turning.number) {
+		if (turning.list) {
+			listing = true;
+			await tick();
+			trigger?.focus(); // it knows the keys of the list
+		} else if (turning.number) {
 			writing = true;
 			await tick();
 			input?.select();
@@ -117,6 +124,7 @@
 			/>
 		{:else}
 			<div
+				bind:this={wheel}
 				role="spinbutton"
 				tabindex={disabled ? -1 : 0}
 				aria-label={turning.name}
@@ -129,7 +137,8 @@
 				onkeydown={key}
 				onpointerdown={(e) => {
 					if (e.button) return;
-					[held, moved, from] = [true, false, e.clientX];
+					// With the list open, a tap only closes it.
+					[held, moved, from] = [true, listing, e.clientX];
 					e.currentTarget.setPointerCapture(e.pointerId);
 				}}
 				onpointermove={pull}
@@ -145,16 +154,19 @@
 			</svg>
 		{/if}
 		{#if turning.list}
-			<select
-				bind:this={select}
-				{...noFill()}
-				tabindex="-1"
-				aria-hidden="true"
-				class="pointer-events-none absolute inset-x-0 bottom-0 h-full bg-popover text-base opacity-0"
+			<!-- The wheel opens the list; its own key lies below without being seen. -->
+			<Select.Root
+				type="single"
+				{disabled}
+				bind:open={listing}
 				bind:value={() => String(turning.list!.chosen), (v) => turning.list!.choose(Number(v))}
+				onOpenChange={(open) => {
+					if (!open) wheel?.focus({ preventScroll: true });
+				}}
 			>
-				{#each turning.list.texts as t, i (i)}<option value={String(i)}>{t}</option>{/each}
-			</select>
+				<Select.Trigger bind:ref={trigger} tabindex={-1} aria-label={turning.name} class="pointer-events-none absolute inset-0 opacity-0" />
+				<Options texts={turning.list.texts} />
+			</Select.Root>
 		{/if}
 	</div>
 	<button type="button" class={side} aria-label="{turning.name}: more" disabled={disabled || !turning.more} {...press(1)}>+</button>

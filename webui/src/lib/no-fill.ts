@@ -1,6 +1,5 @@
 /**
- * Attributes that keep password managers out of a field (context playbook
- * "web-formulare"). Every field gets them unless it is a login field, which
+ * Attributes that keep password managers out of a field. Every field gets them unless it is a login field, which
  * says so with autocomplete="username" or "current-password".
  */
 export type NoFillAttrs = Record<string, string | boolean | undefined>;

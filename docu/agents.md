@@ -18,7 +18,7 @@ nowhere else. Without it an agent may only read, like everybody else.
 | Tool | Does | Password |
 |---|---|---|
 | `meter_read` | the next reading, or all of some seconds with min, max and mean | |
-| `meter_set` | another kind of measurement or range | yes |
+| `meter_set` | another kind of measurement or range, and the interval of curve and recordings | yes |
 | `meter_record`, `meter_recordings` | starts and stops a recording; lists and reads them | to start and stop |
 | `scope_read` | settings, measurements, a picture, the times of edges | |
 | `scope_set` | every setting, run, single, automatic | yes |

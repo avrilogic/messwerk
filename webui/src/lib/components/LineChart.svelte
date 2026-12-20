@@ -44,7 +44,8 @@
 	const times = $derived(timeTicks(from, to, Math.max(2, Math.floor(width / 110)), elapsed ? from : new Date(from).setHours(0, 0, 0, 0)));
 
 	const clock = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-	const time = (t: number) => (elapsed ? duration((t - from) / 1000) : clock.format(t));
+	const dayClock = new Intl.DateTimeFormat(undefined, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+	const time = (t: number) => (elapsed ? duration((t - from) / 1000) : (to - from > 43_200_000 ? dayClock : clock).format(t));
 
 	let picked = $state<number>();
 	const point = $derived(picked === undefined ? undefined : shown[Math.min(picked, shown.length - 1)]);

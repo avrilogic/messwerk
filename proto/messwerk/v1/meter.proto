@@ -15,6 +15,9 @@ service MeterService {
   rpc SelectMeterMode(SelectMeterModeRequest) returns (SelectMeterModeResponse);
   // SetMeterRelative measures relative to the present value, or stops that.
   rpc SetMeterRelative(SetMeterRelativeRequest) returns (SetMeterRelativeResponse);
+  // SetMeterInterval sets how often a reading goes into the curve and into
+  // recordings. Not while one runs.
+  rpc SetMeterInterval(SetMeterIntervalRequest) returns (SetMeterIntervalResponse);
 
   rpc StartRecording(StartRecordingRequest) returns (StartRecordingResponse);
   rpc StopRecording(StopRecordingRequest) returns (StopRecordingResponse);
@@ -73,14 +76,19 @@ message WatchMeterResponse {
   DeviceState state = 1;
   // Why the meter is away.
   string problem = 2;
-  // The newest reading; not set before the first one.
+  // The newest reading, whatever the interval; not set before the first one.
   MeterReading reading = 3;
-  // In the first answer only: the last minutes of the present function.
+  // The curve of the present function: all of it in the first answer, then
+  // what has been added.
   MeterPoints history = 4;
   // In the first answer only: everything the meter can do.
   repeated MeterMode modes = 5;
   // The running recording.
   Recording recording = 6;
+  // Seconds between two points of the curve; 0: every reading.
+  int32 interval_seconds = 7;
+  // In the first answer only: the intervals to offer. Others work, too.
+  repeated int32 intervals = 8;
 }
 
 message SelectMeterModeRequest {
@@ -96,6 +104,13 @@ message SetMeterRelativeRequest {
 }
 
 message SetMeterRelativeResponse {}
+
+message SetMeterIntervalRequest {
+  // 0 for every reading (about two a second), up to a day.
+  int32 seconds = 1;
+}
+
+message SetMeterIntervalResponse {}
 
 enum RecordingState {
   RECORDING_STATE_UNSPECIFIED = 0;
@@ -115,6 +130,8 @@ message Recording {
   google.protobuf.Timestamp ended_at = 7;
   // Only in WatchMeter, ListRecordings and GetRecording.
   int64 points = 8;
+  // Seconds between two points; 0: every reading.
+  int32 interval_seconds = 9;
 }
 
 message StartRecordingRequest {

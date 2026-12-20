@@ -10,5 +10,5 @@
 - [x] T08 API tests
 - [x] T09 Pages: video, recordings, settings
 - [x] T10 Documentation, `deploy/`
-- [x] T11 Installation on `usb-vm`, test with the microscope camera
+- [x] T11 Installation on the machine with the devices, test with the microscope camera
 - [ ] T12 Test with a grabber and a video recorder

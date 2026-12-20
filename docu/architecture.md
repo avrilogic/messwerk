@@ -47,7 +47,7 @@ The wiring is in one place and is the only code that knows everything.
 | `internal/server` | the wiring: adapters into services, services into the mux, security headers, cross-origin check; starts and ends the devices |
 | `internal/kernel` | errors with a kind |
 | `internal/access` | the optional password, its sessions, the throttle. `rpc` also holds the interceptor that lets only reading calls through without it |
-| `internal/meter` | the multimeter: `reading.go`, `recording.go` (aggregate), `service.go` (live view, history, use cases) |
+| `internal/meter` | the multimeter: `reading.go`, `interval.go`, `recording.go` (aggregate), `service.go` (live view, history, use cases) |
 | `internal/scope` | the oscilloscope: `settings.go`, `plan.go` (how to sample), `signal.go` (trigger, measurements), `frame.go` (the picture), `auto.go` |
 | `internal/logic` | the logic analyzer: `settings.go`, `taker.go` (trigger), `capture.go` (waves, activity), `uart.go`, `i2c.go`, `spi.go`, `vcd.go` |
 | `internal/video` | pictures: `device.go`, `camera.go` (one device and its loop), `still.go` (does it move), `rule.go` (when to stop), `recording.go` (aggregate) |
@@ -142,6 +142,7 @@ not volts among ohms.
 
 ```
 access.json                 password (argon2id) and sessions (SHA-256)
+meter.json                  interval of the multimeter
 scope.json                  zero of the oscilloscope's inputs
 video.json                  settings of every video device, by its USB identity
 recordings/<id>.json|.csv   recording of the multimeter: what it is, and its points
@@ -199,8 +200,9 @@ flowchart TB
   full of controls.
 - **Turn:** the control for what has many steps: press and hold − and +, pull the
   wheel, or tap the value to choose or write it.
-- **Key** shows the value it changes; **Pick** is a key with the browser's own list
-  behind it, which every phone shows in its best way.
+- **Key** shows the value it changes; **Pick** is a key that opens a list. That list is
+  always the select of shadcn-svelte, with lines high enough for a finger, and never the
+  browser's own, which looks different on every device. A test watches over it.
 - From 64 rem of width, and on a phone held across, the keys stand at the right of
   the screen (the variants `wide` and `flat` in `app.css`).
 - **Nav** says what each instrument does right now, so a running recording is seen

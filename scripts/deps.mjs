@@ -1,4 +1,4 @@
-// Keeps dependencies in view. For people, for CI (.gitea/workflows/audit.yml)
+// Keeps dependencies in view. For people, for CI (.github/workflows/audit.yml)
 // and for agents (.claude/skills/deps-update).
 //
 //   node scripts/deps.mjs audit      known vulnerabilities, indirect packages included; exit code 1 if any
@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs';
 
 const root = new URL('..', import.meta.url);
 /** Runs a command in a folder of the repo and returns code and output. */
-function run(dir, command) {
-	const r = spawnSync(command, { cwd: new URL(dir + '/', root), shell: true, encoding: 'utf8', maxBuffer: 1 << 26 });
+function run(dir, command, env = {}) {
+	const r = spawnSync(command, { cwd: new URL(dir + '/', root), env: { ...process.env, ...env }, shell: true, encoding: 'utf8', maxBuffer: 1 << 26 });
 	return { code: r.status ?? 1, out: r.stdout ?? '', all: ((r.stdout ?? '') + (r.stderr ?? '')).trim() };
 }
 
@@ -26,6 +26,9 @@ const checks = [
 		name: 'govulncheck (Go modules and the standard library)',
 		dir: 'backend',
 		command: 'go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...',
+		// With the Go of go.mod. An older installed one would otherwise fetch the
+		// version that govulncheck asks for, and that cannot read our code.
+		env: () => ({ GOTOOLCHAIN: run('backend', 'go env GOVERSION').out.trim() }),
 		found: (r) => /^Vulnerability #1/m.test(r.all)
 	},
 ];
@@ -33,8 +36,8 @@ const checks = [
 async function audit() {
 	const findings = [];
 	let broken = false;
-	for (const { name, dir, command, found } of checks) {
-		const r = run(dir, command);
+	for (const { name, dir, command, env, found } of checks) {
+		const r = run(dir, command, env?.());
 		if (!r.code) {
 			console.log(`clean   ${name}`);
 			continue;
@@ -54,10 +57,11 @@ async function audit() {
  * deps-update.
  */
 async function report(findings) {
-	const { GITHUB_SERVER_URL: server, GITHUB_REPOSITORY: repo, GITHUB_TOKEN: token } = process.env;
+	// Gitea sets the same variables and answers in the same way.
+	const { GITHUB_API_URL: api, GITHUB_REPOSITORY: repo, GITHUB_TOKEN: token } = process.env;
 	const title = 'Known vulnerabilities in dependencies';
 	const call = async (method, path, body) => {
-		const res = await fetch(`${server}/api/v1/repos/${repo}${path}`, {
+		const res = await fetch(`${api}/repos/${repo}${path}`, {
 			method,
 			headers: { Authorization: `token ${token}`, 'Content-Type': 'application/json' },
 			body: body && JSON.stringify(body)
@@ -65,7 +69,7 @@ async function report(findings) {
 		if (!res.ok) throw new Error(`${method} ${path}: ${res.status} ${await res.text()}`);
 		return res.json();
 	};
-	const open = (await call('GET', `/issues?state=open&type=issues&q=${encodeURIComponent(title)}`)).find(
+	const open = (await call('GET', `/issues?state=open&per_page=100&q=${encodeURIComponent(title)}`)).find(
 		(i) => i.title === title
 	);
 	if (!findings.length) {
