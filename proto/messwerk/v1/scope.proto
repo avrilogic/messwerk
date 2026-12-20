@@ -1,0 +1,160 @@
+syntax = "proto3";
+
+package messwerk.v1;
+
+import "messwerk/v1/device.proto";
+
+// ScopeService runs the oscilloscope. There is one for everybody: settings
+// are shared and the last change wins. It samples only while somebody watches.
+service ScopeService {
+  // WatchScope sends the state at once and after every change; a slow reader
+  // skips frames. It ends after some minutes; open it again.
+  rpc WatchScope(WatchScopeRequest) returns (stream WatchScopeResponse);
+  rpc SetScopeSettings(SetScopeSettingsRequest) returns (SetScopeSettingsResponse);
+  rpc RunScope(RunScopeRequest) returns (RunScopeResponse);
+  // AutoSetScope looks for a signal and sets everything to show it.
+  rpc AutoSetScope(AutoSetScopeRequest) returns (AutoSetScopeResponse);
+  // ZeroScope measures a channel's offset; its probe must be on ground.
+  rpc ZeroScope(ZeroScopeRequest) returns (ZeroScopeResponse);
+  // GetScopeCapture returns every sample of the last capture.
+  rpc GetScopeCapture(GetScopeCaptureRequest) returns (GetScopeCaptureResponse);
+}
+
+message ScopeChannel {
+  bool on = 1;
+  // At the input, without the probe's factor.
+  double volts_per_div = 2;
+  // 1, 10 or 100.
+  uint32 probe = 3;
+  // Where zero volts lies, in fields above the middle.
+  double position = 4;
+  // Removes the mean by calculation.
+  bool ac = 5;
+  bool invert = 6;
+}
+
+enum ScopeSlope {
+  SCOPE_SLOPE_UNSPECIFIED = 0;
+  SCOPE_SLOPE_RISING = 1;
+  SCOPE_SLOPE_FALLING = 2;
+}
+
+enum ScopeTriggerMode {
+  SCOPE_TRIGGER_MODE_UNSPECIFIED = 0;
+  // Shows the signal also without a trigger.
+  SCOPE_TRIGGER_MODE_AUTO = 1;
+  // Shows only what triggered.
+  SCOPE_TRIGGER_MODE_NORMAL = 2;
+}
+
+message ScopeTrigger {
+  // Channel 1 or 2.
+  uint32 source = 1;
+  ScopeSlope slope = 2;
+  ScopeTriggerMode mode = 3;
+  // In volts at the probe's tip.
+  double level = 4;
+  // Where on the screen, from 0 (left) to 1.
+  double position = 5;
+}
+
+message ScopeSettings {
+  // Always two.
+  repeated ScopeChannel channels = 1;
+  int64 time_per_div_ns = 2;
+  ScopeTrigger trigger = 3;
+}
+
+message ScopeMeasurements {
+  // In volts at the probe's tip.
+  double min = 1;
+  double max = 2;
+  double mean = 3;
+  double rms = 4;
+  // In hertz; 0 without a recognisable period.
+  double frequency = 5;
+  // From 0 to 1; only with a frequency.
+  double duty = 6;
+  // The signal leaves the range of the input.
+  bool clipped = 7;
+}
+
+// Volts are sample * scale + offset.
+message ScopeTrace {
+  uint32 channel = 1;
+  // One sample per point, or the lowest of each point if high is set.
+  bytes low = 2;
+  bytes high = 3;
+  double scale = 4;
+  double offset = 5;
+  ScopeMeasurements measurements = 6;
+}
+
+message ScopeFrame {
+  // Time of the first point in seconds, counted from the trigger; in rolling
+  // mode counted from the newest sample.
+  double start = 1;
+  // Seconds between two points.
+  double step = 2;
+  // Samples per second and channel.
+  double sample_rate = 3;
+  bool triggered = 4;
+  bool rolling = 5;
+  repeated ScopeTrace traces = 6;
+}
+
+message WatchScopeRequest {}
+
+message WatchScopeResponse {
+  DeviceState state = 1;
+  // Why the oscilloscope is away.
+  string problem = 2;
+  ScopeSettings settings = 3;
+  bool running = 4;
+  // Stops after the next trigger.
+  bool single = 5;
+  // Runs, but nothing has triggered since the last frame.
+  bool waiting = 6;
+  // Set only if there is a new one.
+  ScopeFrame frame = 7;
+  // In the first answer only: what can be chosen.
+  repeated double volts_per_div = 8;
+  repeated int64 time_per_div_ns = 9;
+}
+
+message SetScopeSettingsRequest {
+  ScopeSettings settings = 1;
+}
+
+message SetScopeSettingsResponse {}
+
+enum ScopeRun {
+  SCOPE_RUN_UNSPECIFIED = 0;
+  SCOPE_RUN_RUN = 1;
+  SCOPE_RUN_STOP = 2;
+  SCOPE_RUN_SINGLE = 3;
+}
+
+message RunScopeRequest {
+  ScopeRun run = 1;
+}
+
+message RunScopeResponse {}
+
+message AutoSetScopeRequest {}
+
+message AutoSetScopeResponse {}
+
+message ZeroScopeRequest {
+  // Channel 1 or 2.
+  uint32 channel = 1;
+}
+
+message ZeroScopeResponse {}
+
+message GetScopeCaptureRequest {}
+
+message GetScopeCaptureResponse {
+  // With every sample, so step is one sample.
+  ScopeFrame frame = 1;
+}

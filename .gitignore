@@ -1,0 +1,17 @@
+# Build output
+node_modules/
+/webui/build/
+/webui/.svelte-kit/
+*.exe
+/backend/bin/
+/backend/internal/platform/webui/dist/*
+!/backend/internal/platform/webui/dist/.gitkeep
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+/deploy/out/
+# What the service keeps while developing
+/data/
+/backend/data/

@@ -1,0 +1,79 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn-svelte/tailwind.css';
+@import '@fontsource/ibm-plex-sans-condensed/400.css';
+@import '@fontsource/ibm-plex-sans-condensed/500.css';
+@import '@fontsource/ibm-plex-sans-condensed/600.css';
+@import './look.css';
+
+@custom-variant dark (&:is(.dark *));
+/* Room for the controls beside the screen: computers, and phones held across. */
+@custom-variant wide (@media (min-width: 64rem) or ((orientation: landscape) and (max-height: 34rem)));
+/* A phone held across: every line counts. */
+@custom-variant flat (@media (orientation: landscape) and (max-height: 34rem));
+
+@theme inline {
+	--font-sans: 'IBM Plex Sans Condensed', 'Arial Narrow', ui-sans-serif, system-ui, sans-serif;
+
+	--color-screen: var(--screen);
+	--color-strip: var(--strip);
+	--color-key: var(--key);
+	--color-key-light: var(--key-light);
+	--color-edge: var(--edge);
+	--color-ch1: var(--ch1);
+	--color-ch2: var(--ch2);
+	--color-trigger: var(--trigger);
+	--color-go: var(--go);
+	--color-stop: var(--stop);
+
+	--color-success: var(--success);
+	--color-warning: var(--warning);
+	--color-info: var(--info);
+	--color-ring: var(--ring);
+	--color-input: var(--input);
+	--color-border: var(--border);
+	--color-destructive: var(--destructive);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-accent: var(--accent);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-muted: var(--muted);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-secondary: var(--secondary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-primary: var(--primary);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-popover: var(--popover);
+	--color-card-foreground: var(--card-foreground);
+	--color-card: var(--card);
+	--color-foreground: var(--foreground);
+	--color-background: var(--background);
+
+	/* Instruments have corners. */
+	--radius-sm: 2px;
+	--radius-md: 2px;
+	--radius-lg: 2px;
+	--radius-xl: 2px;
+	--radius-2xl: 2px;
+	--radius-3xl: 2px;
+	--radius-4xl: 2px;
+}
+
+@layer base {
+	* {
+		@apply border-border outline-ring;
+	}
+	html {
+		@apply font-sans;
+		color-scheme: dark;
+	}
+	body {
+		@apply bg-background text-foreground text-sm tabular-nums;
+		/* Pulling at the edge must not reload the page under a turning finger. */
+		overscroll-behavior: none;
+	}
+}
+
+/* The short messages bring a font of their own along. */
+[data-sonner-toaster][data-sonner-theme] {
+	font-family: inherit;
+}

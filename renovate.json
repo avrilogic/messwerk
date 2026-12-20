@@ -1,0 +1,83 @@
+{
+	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
+	"description": "Read by the Renovate run of jean/renovate. What happens with its pull requests: docu/updates.md",
+	"extends": [
+		"config:recommended",
+		":semanticCommitsDisabled"
+	],
+	"timezone": "Europe/Berlin",
+	"schedule": [
+		"before 6am on monday"
+	],
+	"minimumReleaseAge": "3 days",
+	"internalChecksFilter": "strict",
+	"postUpdateOptions": [
+		"gomodTidy",
+		"gomodUpdateImportPaths"
+	],
+	"osvVulnerabilityAlerts": true,
+	"vulnerabilityAlerts": {
+		"labels": [
+			"security"
+		],
+		"schedule": [
+			"at any time"
+		],
+		"minimumReleaseAge": null
+	},
+	"packageRules": [
+		{
+			"description": "One pull request a week for everything that should simply work",
+			"matchUpdateTypes": [
+				"minor",
+				"patch",
+				"pin",
+				"digest",
+				"lockFileMaintenance"
+			],
+			"groupName": "minor and patch updates"
+		},
+		{
+			"description": "A major version changes code; one at a time",
+			"matchUpdateTypes": [
+				"major"
+			],
+			"labels": [
+				"major"
+			]
+		},
+		{
+			"description": "SvelteKit 3.5 takes TypeScript 6 or 7.1, not 7.0 (docu/versions.md)",
+			"matchPackageNames": [
+				"typescript"
+			],
+			"allowedVersions": "!/^7\\.0\\./"
+		}
+	],
+	"customManagers": [
+		{
+			"customType": "regex",
+			"description": "Go: the version in the workflows",
+			"managerFilePatterns": [
+				"/^\\.gitea/workflows/.+\\.yml$/"
+			],
+			"matchStrings": [
+				"GO_VERSION: '(?<currentValue>[^']+)'"
+			],
+			"depNameTemplate": "go",
+			"datasourceTemplate": "golang-version"
+		},
+		{
+			"customType": "regex",
+			"description": "Go: govulncheck",
+			"managerFilePatterns": [
+				"/^scripts/deps\\.mjs$/"
+			],
+			"matchStrings": [
+				"golang\\.org/x/vuln/cmd/govulncheck@(?<currentValue>v[\\d.]+)"
+			],
+			"depNameTemplate": "golang.org/x/vuln",
+			"datasourceTemplate": "go"
+		}
+	]
+}

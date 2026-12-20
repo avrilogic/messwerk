@@ -1,0 +1,13 @@
+# The service messwerk may use these USB devices. Cameras and sound cards have
+# groups of their own (video, audio).
+# Hantek 365
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0483", ATTR{idProduct}=="5722", GROUP="messwerk", MODE="0660"
+# Hantek DSO-6022BL as an oscilloscope: as it comes, with Hantek's firmware, with sigrok's
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="04b4", ATTR{idProduct}=="602a", GROUP="messwerk", MODE="0660"
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="04b5", ATTR{idProduct}=="602a", GROUP="messwerk", MODE="0660"
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1d50", ATTR{idProduct}=="608e", GROUP="messwerk", MODE="0660"
+# Logic analyzers: the 6022BL at P and Saleae clones, bare FX2 boards, both with sigrok's firmware
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0925", ATTR{idProduct}=="3881", GROUP="messwerk", MODE="0660"
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="04b4", ATTR{idProduct}=="8613", GROUP="messwerk", MODE="0660"
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1d50", ATTR{idProduct}=="608c", GROUP="messwerk", MODE="0660"
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1d50", ATTR{idProduct}=="608d", GROUP="messwerk", MODE="0660"

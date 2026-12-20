@@ -1,0 +1,40 @@
+[Unit]
+Description=messwerk, the instruments of the bench in the browser
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=messwerk
+SupplementaryGroups=video audio
+EnvironmentFile=/etc/messwerk.env
+ExecStart=/usr/local/bin/messwerk serve
+Restart=always
+RestartSec=3
+# At the end messwerk itself closes ffmpeg, so that a video becomes complete.
+KillMode=mixed
+TimeoutStopSec=30
+
+# Recordings and settings, the only place it may write to.
+StateDirectory=messwerk
+StateDirectoryMode=0750
+
+# It needs the network, USB devices, cameras and sound cards, nothing else.
+DevicePolicy=closed
+DeviceAllow=char-usb_device rw
+DeviceAllow=char-video4linux rw
+DeviceAllow=char-alsa rw
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+
+[Install]
+WantedBy=multi-user.target

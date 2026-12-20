@@ -1,0 +1,80 @@
+# The checks of CLAUDE.md on every push and pull request. Runs on the local
+# Gitea's runner, one job at a time, so each job does all it can in one place.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+env:
+  GO_VERSION: '1.27.5'
+  # Never download a toolchain behind our back.
+  GOTOOLCHAIN: local
+  # The checkout is not owned by the running user, so leave the VCS stamp out.
+  GOFLAGS: -buildvcs=false
+  CGO_ENABLED: '0'
+
+jobs:
+  web:
+    name: Contract and web app
+    runs-on: ubuntu-latest
+    # The lock file is written by npm 11; the runner's own image has npm 10.
+    container: node:26-bookworm
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: backend/go.sum
+      - run: npm ci
+        working-directory: webui
+      - name: buf lint and generate
+        run: npm run gen
+        working-directory: webui
+      - name: Generated code is checked in
+        run: |
+          git config --global --add safe.directory "$PWD"
+          changes=$(git status --porcelain)
+          if [ -n "$changes" ]; then
+            echo "::error::npm run gen changed checked-in files"
+            echo "$changes"
+            exit 1
+          fi
+      - run: npm run check
+        working-directory: webui
+      - run: npm test
+        working-directory: webui
+      - run: npm run build
+        working-directory: webui
+
+  backend:
+    name: Go backend
+    runs-on: ubuntu-latest
+    # Debian 13: its ffmpeg is new enough (7.1).
+    container: node:26-trixie
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: backend/go.sum
+      - name: gofmt
+        working-directory: backend
+        run: |
+          out=$(gofmt -l .)
+          if [ -n "$out" ]; then echo "::error::gofmt needed:"; echo "$out"; exit 1; fi
+      - run: go vet ./...
+        working-directory: backend
+      - name: ffmpeg
+        run: apt-get update -q && apt-get install -qy --no-install-recommends ffmpeg
+      - run: go test ./...
+        working-directory: backend
+      - run: go build -o bin/messwerk ./cmd/messwerk
+        working-directory: backend
+      - run: npm ci
+        working-directory: webui
+      - name: API tests against the built service
+        working-directory: webui
+        env:
+          MESSWERK_BIN: ../backend/bin/messwerk
+        run: npm run test:api

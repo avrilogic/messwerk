@@ -1,0 +1,44 @@
+# Looks for known vulnerabilities every night and whenever a lock file changes
+# on master. What it finds goes into one issue of this repo, which closes
+# itself once everything is clean (scripts/deps.mjs, docu/updates.md).
+name: audit
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  push:
+    branches: [master]
+    paths:
+      - '**/package-lock.json'
+      - '**/go.sum'
+      - '.gitea/workflows/audit.yml'
+      - 'scripts/deps.mjs'
+  workflow_dispatch:
+
+env:
+  GO_VERSION: '1.27.5'
+  GOTOOLCHAIN: local
+  GOFLAGS: -buildvcs=false
+  CGO_ENABLED: '0'
+
+jobs:
+  audit:
+    name: Known vulnerabilities
+    runs-on: ubuntu-latest
+    container: node:26-bookworm
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      # govulncheck also judges the standard library of this Go version.
+      - uses: actions/setup-go@v7
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: backend/go.sum
+      - run: npm ci
+        working-directory: webui
+      - run: node scripts/deps.mjs audit
+        env:
+          AUDIT_ISSUE: '1'
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

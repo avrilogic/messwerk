@@ -1,0 +1,171 @@
+syntax = "proto3";
+
+package messwerk.v1;
+
+import "google/protobuf/timestamp.proto";
+import "messwerk/v1/device.proto";
+
+// MeterService reads and switches the multimeter and records it. There is one
+// multimeter for everybody.
+service MeterService {
+  // WatchMeter sends the state at once and after every change. It ends after
+  // some minutes; open it again.
+  rpc WatchMeter(WatchMeterRequest) returns (stream WatchMeterResponse);
+  // SelectMeterMode returns when the meter shows the new mode.
+  rpc SelectMeterMode(SelectMeterModeRequest) returns (SelectMeterModeResponse);
+  // SetMeterRelative measures relative to the present value, or stops that.
+  rpc SetMeterRelative(SetMeterRelativeRequest) returns (SetMeterRelativeResponse);
+
+  rpc StartRecording(StartRecordingRequest) returns (StartRecordingResponse);
+  rpc StopRecording(StopRecordingRequest) returns (StopRecordingResponse);
+  rpc RenameRecording(RenameRecordingRequest) returns (RenameRecordingResponse);
+  rpc DeleteRecording(DeleteRecordingRequest) returns (DeleteRecordingResponse);
+  rpc ListRecordings(ListRecordingsRequest) returns (ListRecordingsResponse);
+  rpc GetRecording(GetRecordingRequest) returns (GetRecordingResponse);
+}
+
+enum MeterFunction {
+  METER_FUNCTION_UNSPECIFIED = 0;
+  METER_FUNCTION_VOLT_DC = 1;
+  METER_FUNCTION_VOLT_AC = 2;
+  METER_FUNCTION_MILLIAMP_DC = 3;
+  METER_FUNCTION_MILLIAMP_AC = 4;
+  METER_FUNCTION_AMP_DC = 5;
+  METER_FUNCTION_AMP_AC = 6;
+  METER_FUNCTION_OHM = 7;
+  METER_FUNCTION_CONTINUITY = 8;
+  METER_FUNCTION_DIODE = 9;
+  METER_FUNCTION_CAPACITANCE = 10;
+  METER_FUNCTION_TEMPERATURE = 11;
+}
+
+message MeterReading {
+  google.protobuf.Timestamp at = 1;
+  MeterFunction function = 2;
+  // What the meter displays, e.g. "-51.8"; "OL" above the range.
+  string text = 3;
+  // With its prefix, e.g. "mV".
+  string unit = 4;
+  // In volts, amperes, ohms, farads or degrees Celsius; meaningless if overload.
+  double value = 5;
+  bool overload = 6;
+  // E.g. "600 mV"; empty where the function has only one.
+  string range = 7;
+  bool auto_range = 8;
+  bool relative = 9;
+}
+
+// Points of a curve. A value is NaN where the meter showed "OL".
+message MeterPoints {
+  repeated int64 at_ms = 1;
+  repeated double value = 2;
+}
+
+message MeterMode {
+  MeterFunction function = 1;
+  // Ranges that can be chosen besides automatic.
+  repeated string ranges = 2;
+}
+
+message WatchMeterRequest {}
+
+message WatchMeterResponse {
+  DeviceState state = 1;
+  // Why the meter is away.
+  string problem = 2;
+  // The newest reading; not set before the first one.
+  MeterReading reading = 3;
+  // In the first answer only: the last minutes of the present function.
+  MeterPoints history = 4;
+  // In the first answer only: everything the meter can do.
+  repeated MeterMode modes = 5;
+  // The running recording.
+  Recording recording = 6;
+}
+
+message SelectMeterModeRequest {
+  MeterFunction function = 1;
+  // Empty for automatic.
+  string range = 2;
+}
+
+message SelectMeterModeResponse {}
+
+message SetMeterRelativeRequest {
+  bool relative = 1;
+}
+
+message SetMeterRelativeResponse {}
+
+enum RecordingState {
+  RECORDING_STATE_UNSPECIFIED = 0;
+  RECORDING_STATE_RUNNING = 1;
+  RECORDING_STATE_FINISHED = 2;
+  // The service stopped while it ran.
+  RECORDING_STATE_INTERRUPTED = 3;
+}
+
+message Recording {
+  string id = 1;
+  int64 version = 2;
+  string name = 3;
+  MeterFunction function = 4;
+  RecordingState state = 5;
+  google.protobuf.Timestamp started_at = 6;
+  google.protobuf.Timestamp ended_at = 7;
+  // Only in WatchMeter, ListRecordings and GetRecording.
+  int64 points = 8;
+}
+
+message StartRecordingRequest {
+  string name = 1;
+}
+
+message StartRecordingResponse {
+  Recording recording = 1;
+}
+
+message StopRecordingRequest {
+  string id = 1;
+}
+
+message StopRecordingResponse {
+  Recording recording = 1;
+}
+
+message RenameRecordingRequest {
+  string id = 1;
+  int64 version = 2;
+  string name = 3;
+}
+
+message RenameRecordingResponse {
+  Recording recording = 1;
+}
+
+message DeleteRecordingRequest {
+  string id = 1;
+  int64 version = 2;
+}
+
+message DeleteRecordingResponse {}
+
+message ListRecordingsRequest {
+  // Default 25, at most 100.
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListRecordingsResponse {
+  repeated Recording recordings = 1;
+  string next_page_token = 2;
+}
+
+message GetRecordingRequest {
+  string id = 1;
+}
+
+message GetRecordingResponse {
+  Recording recording = 1;
+  MeterPoints points = 2;
+}

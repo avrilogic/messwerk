@@ -1,0 +1,295 @@
+syntax = "proto3";
+
+package messwerk.v1;
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+
+// VideoService shows and records cameras and grabbers. Any number of them can
+// be plugged in and used at the same time.
+//
+// Pictures, sound and files have addresses of their own (GET):
+//   /media/live/{device}    JPEGs one after the other, for <img>
+//   /media/sound/{device}   16-bit samples, stereo, 48 kHz, without an end
+//   /media/photo/{device}   the present picture in full size
+//   /media/video/{id}       a recording; ?download saves it under its name
+service VideoService {
+  // WatchVideo sends the devices, and one of them in full, at once and after
+  // every change. While somebody watches a device it stays open.
+  rpc WatchVideo(WatchVideoRequest) returns (stream WatchVideoResponse);
+  // ConfigureVideo changes how a device is used. The driver takes the nearest
+  // it can; WatchVideo shows what that is. Not while it records.
+  rpc ConfigureVideo(ConfigureVideoRequest) returns (ConfigureVideoResponse);
+  rpc SetVideoControl(SetVideoControlRequest) returns (SetVideoControlResponse);
+  // ResetVideoControls sets every control back to the driver's normal.
+  rpc ResetVideoControls(ResetVideoControlsRequest) returns (ResetVideoControlsResponse);
+  // SetVideoRule says when recordings end by themselves, also a running one.
+  rpc SetVideoRule(SetVideoRuleRequest) returns (SetVideoRuleResponse);
+
+  rpc StartVideo(StartVideoRequest) returns (StartVideoResponse);
+  // StopVideo returns when the file is complete.
+  rpc StopVideo(StopVideoRequest) returns (StopVideoResponse);
+  rpc RenameVideo(RenameVideoRequest) returns (RenameVideoResponse);
+  rpc DeleteVideo(DeleteVideoRequest) returns (DeleteVideoResponse);
+  rpc ListVideos(ListVideosRequest) returns (ListVideosResponse);
+  rpc GetVideo(GetVideoRequest) returns (GetVideoResponse);
+}
+
+message VideoDevice {
+  // Stays the same wherever the device is plugged in.
+  string id = 1;
+  string name = 2;
+  // For people who look for a fault: USB id, driver, file.
+  string detail = 3;
+  bool recording = 4;
+}
+
+message SoundCard {
+  string id = 1;
+  string name = 2;
+}
+
+message VideoSetup {
+  int32 input = 1;
+  // Empty if the input has no TV standard.
+  string standard = 2;
+  // Four letters, e.g. "YUYV".
+  string format = 3;
+  int32 width = 4;
+  int32 height = 5;
+  // Pictures a second.
+  double rate = 6;
+  // "4:3" or "16:9"; empty for square pixels.
+  string shape = 7;
+  // Make full pictures of two half ones.
+  bool interlaced = 8;
+  // Sound card; empty for no sound.
+  string card = 9;
+}
+
+message VideoInput {
+  int32 index = 1;
+  string name = 2;
+}
+
+message VideoSize {
+  int32 width = 1;
+  int32 height = 2;
+  // Empty if the device decides.
+  repeated double rates = 3;
+}
+
+message VideoFormat {
+  string code = 1;
+  string name = 2;
+  repeated VideoSize sizes = 3;
+}
+
+enum VideoControlKind {
+  VIDEO_CONTROL_KIND_UNSPECIFIED = 0;
+  VIDEO_CONTROL_KIND_SLIDER = 1;
+  VIDEO_CONTROL_KIND_SWITCH = 2;
+  VIDEO_CONTROL_KIND_MENU = 3;
+  VIDEO_CONTROL_KIND_BUTTON = 4;
+}
+
+message VideoControl {
+  message Choice {
+    int32 value = 1;
+    string name = 2;
+  }
+  uint32 id = 1;
+  string name = 2;
+  VideoControlKind kind = 3;
+  int32 min = 4;
+  int32 max = 5;
+  int32 step = 6;
+  int32 default = 7;
+  int32 value = 8;
+  repeated Choice choices = 9;
+  // Has no effect at present, e.g. while an automatic is on.
+  bool inactive = 10;
+}
+
+message VideoOptions {
+  repeated VideoInput inputs = 1;
+  repeated string standards = 2;
+  repeated VideoFormat formats = 3;
+  repeated VideoControl controls = 4;
+}
+
+// What counts as a change of the picture.
+enum VideoChanges {
+  VIDEO_CHANGES_UNSPECIFIED = 0;
+  VIDEO_CHANGES_SMALL = 1;
+  VIDEO_CHANGES_NORMAL = 2;
+  VIDEO_CHANGES_LARGE = 3;
+}
+
+// When a recording ends by itself. Times that are not set mean never.
+message VideoRule {
+  // So long without a change; 5 seconds to 1 hour.
+  google.protobuf.Duration still = 1;
+  VideoChanges changes = 2;
+  // 1 minute to 24 hours.
+  google.protobuf.Duration longest = 3;
+}
+
+message WatchVideoRequest {
+  // Empty for the list alone.
+  string device = 1;
+}
+
+message WatchVideoResponse {
+  repeated VideoDevice devices = 1;
+  repeated SoundCard cards = 2;
+  // Bytes that are free for recordings.
+  int64 free = 3;
+  // Not set if there is no such device.
+  VideoState state = 4;
+}
+
+message VideoState {
+  string device = 1;
+  bool plugged_in = 2;
+  // Pictures arrive.
+  bool live = 3;
+  // Why there is no picture, or no sound.
+  string problem = 4;
+  string sound_problem = 5;
+  VideoSetup setup = 6;
+  VideoRule rule = 7;
+  // Only in the first answer and after it changed.
+  VideoOptions options = 8;
+  // Pictures a second that arrive.
+  double rate = 9;
+  // How long the picture has not changed.
+  google.protobuf.Duration still = 10;
+  // How near the picture is to a change; 1 is one.
+  double movement = 11;
+  // The loudest sound lately, 0 to 1.
+  double level = 12;
+  // The running recording.
+  Video recording = 13;
+  // Pictures the recorder was too slow for.
+  int32 lost = 14;
+  // The recording has ended and its file is being completed.
+  bool saving = 15;
+}
+
+message ConfigureVideoRequest {
+  string device = 1;
+  VideoSetup setup = 2;
+}
+
+message ConfigureVideoResponse {}
+
+message SetVideoControlRequest {
+  string device = 1;
+  uint32 control = 2;
+  int32 value = 3;
+}
+
+message SetVideoControlResponse {}
+
+message ResetVideoControlsRequest {
+  string device = 1;
+}
+
+message ResetVideoControlsResponse {}
+
+message SetVideoRuleRequest {
+  string device = 1;
+  VideoRule rule = 2;
+}
+
+message SetVideoRuleResponse {}
+
+enum VideoRecordingState {
+  VIDEO_RECORDING_STATE_UNSPECIFIED = 0;
+  VIDEO_RECORDING_STATE_RUNNING = 1;
+  VIDEO_RECORDING_STATE_FINISHED = 2;
+  // The service stopped while it ran.
+  VIDEO_RECORDING_STATE_INTERRUPTED = 3;
+}
+
+// Why a recording ended.
+enum VideoEnd {
+  VIDEO_END_UNSPECIFIED = 0;
+  VIDEO_END_BY_HAND = 1;
+  VIDEO_END_STILL = 2;
+  VIDEO_END_LONGEST = 3;
+  VIDEO_END_DISK_FULL = 4;
+  // No picture arrived any more.
+  VIDEO_END_GONE = 5;
+  // The file could not be written.
+  VIDEO_END_FAILED = 6;
+}
+
+message Video {
+  string id = 1;
+  int64 version = 2;
+  string name = 3;
+  // Name of the device.
+  string source = 4;
+  VideoRecordingState state = 5;
+  VideoEnd end = 6;
+  google.protobuf.Timestamp started_at = 7;
+  google.protobuf.Timestamp ended_at = 8;
+  VideoSetup setup = 9;
+  // Bytes.
+  int64 size = 10;
+}
+
+message StartVideoRequest {
+  string device = 1;
+  string name = 2;
+}
+
+message StartVideoResponse {
+  Video video = 1;
+}
+
+message StopVideoRequest {
+  string id = 1;
+}
+
+message StopVideoResponse {
+  Video video = 1;
+}
+
+message RenameVideoRequest {
+  string id = 1;
+  int64 version = 2;
+  string name = 3;
+}
+
+message RenameVideoResponse {
+  Video video = 1;
+}
+
+message DeleteVideoRequest {
+  string id = 1;
+  int64 version = 2;
+}
+
+message DeleteVideoResponse {}
+
+message ListVideosRequest {
+  // Default 25, at most 100.
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListVideosResponse {
+  repeated Video videos = 1;
+  string next_page_token = 2;
+}
+
+message GetVideoRequest {
+  string id = 1;
+}
+
+message GetVideoResponse {
+  Video video = 1;
+}

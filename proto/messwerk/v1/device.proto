@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package messwerk.v1;
+
+// DeviceState says whether an instrument can be used right now.
+enum DeviceState {
+  DEVICE_STATE_UNSPECIFIED = 0;
+  DEVICE_STATE_AWAY = 1;
+  DEVICE_STATE_READY = 2;
+}

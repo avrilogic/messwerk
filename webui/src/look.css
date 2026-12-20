@@ -1,0 +1,45 @@
+/*
+ * The colours of messwerk: graphite like the front of an instrument, keys
+ * with a light upper edge, and a bright field for what is chosen. There is
+ * one look, dark in daylight too, because the screens are dark.
+ * src/lib/look.test.ts checks that every text has enough contrast.
+ */
+:root {
+	/* From the glass outwards. */
+	--screen: #050606;
+	--strip: #0e1011;
+	--background: #17191b;
+	--card: #1f2224;
+	--key: #26292c;
+	--key-light: #474d52;
+	--edge: #050606;
+
+	--foreground: #e8eaeb;
+	--muted-foreground: #a9b0b5;
+	--primary: #e8eaeb;
+	--primary-foreground: #0b0d0e;
+
+	/* What they always mean; nothing else has these colours. */
+	--ch1: #f2c811;
+	--ch2: #35b8e6;
+	--trigger: #ff8a3d;
+	--go: #5fd06c;
+	--stop: #ff7a63;
+	--info: #7fb4ff;
+	--warning: #ffb454;
+
+	/* The names the components of shadcn-svelte use. */
+	--success: var(--go);
+	--destructive: var(--stop);
+	--card-foreground: var(--foreground);
+	--popover: var(--card);
+	--popover-foreground: var(--foreground);
+	--secondary: var(--key);
+	--secondary-foreground: var(--foreground);
+	--muted: var(--card);
+	--accent: #32373a;
+	--accent-foreground: var(--foreground);
+	--border: #33383c;
+	--input: #565e64;
+	--ring: #7fb4ff;
+}

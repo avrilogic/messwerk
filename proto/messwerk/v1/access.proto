@@ -1,0 +1,43 @@
+syntax = "proto3";
+
+package messwerk.v1;
+
+// AccessService says who may operate the bench. Everybody may watch: calls
+// named Get…, List… and Watch… are always open. Once a password is set, every
+// other call needs a session.
+service AccessService {
+  rpc GetAccess(GetAccessRequest) returns (GetAccessResponse);
+  // SignIn sets the session cookie.
+  rpc SignIn(SignInRequest) returns (SignInResponse);
+  rpc SignOut(SignOutRequest) returns (SignOutResponse);
+  // SetPassword sets, changes or removes the password and ends every other
+  // session.
+  rpc SetPassword(SetPasswordRequest) returns (SetPasswordResponse);
+}
+
+message GetAccessRequest {}
+
+message GetAccessResponse {
+  bool password_set = 1;
+  // This browser may operate, not only watch.
+  bool may_operate = 2;
+  // The devices are simulated.
+  bool demo = 3;
+}
+
+message SignInRequest {
+  string password = 1;
+}
+
+message SignInResponse {}
+
+message SignOutRequest {}
+
+message SignOutResponse {}
+
+message SetPasswordRequest {
+  // 8 to 200 characters; empty removes the password.
+  string password = 1;
+}
+
+message SetPasswordResponse {}

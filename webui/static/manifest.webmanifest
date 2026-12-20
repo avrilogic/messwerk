@@ -1,0 +1,9 @@
+{
+	"name": "messwerk",
+	"short_name": "messwerk",
+	"start_url": "/",
+	"display": "standalone",
+	"background_color": "#17191b",
+	"theme_color": "#0e1011",
+	"icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

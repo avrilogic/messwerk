@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+package messwerk.v1;
+
+import "google/protobuf/timestamp.proto";
+import "messwerk/v1/device.proto";
+import "messwerk/v1/logic.proto";
+
+// BenchService shows in a few words what every instrument does, all in one
+// stream: a browser without HTTP/2 has only six connections to a server.
+service BenchService {
+  // WatchBench sends the state at once and after every change, at most twice
+  // a second. It ends after some minutes; open it again.
+  rpc WatchBench(WatchBenchRequest) returns (stream WatchBenchResponse);
+}
+
+message WatchBenchRequest {}
+
+message WatchBenchResponse {
+  BenchScope scope = 1;
+  BenchLogic logic = 2;
+  BenchMeter meter = 3;
+  BenchVideo video = 4;
+  // Bytes that are free for recordings.
+  int64 free = 5;
+}
+
+message BenchScope {
+  DeviceState state = 1;
+  bool running = 2;
+}
+
+message BenchLogic {
+  DeviceState state = 1;
+  LogicDoing doing = 2;
+  // There is a capture to look at.
+  bool captured = 3;
+}
+
+message BenchMeter {
+  DeviceState state = 1;
+  // The display, e.g. "3.284" and "V".
+  string text = 2;
+  string unit = 3;
+  // Set while it records.
+  google.protobuf.Timestamp recording_since = 4;
+}
+
+message BenchVideo {
+  uint32 devices = 1;
+  // Set while at least one of them records; of the first of them.
+  google.protobuf.Timestamp recording_since = 2;
+}

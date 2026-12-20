@@ -1,0 +1,201 @@
+syntax = "proto3";
+
+package messwerk.v1;
+
+import "google/protobuf/timestamp.proto";
+import "messwerk/v1/device.proto";
+
+// LogicService runs the logic analyzer. There is one for everybody, and it
+// keeps the last capture. Places in a capture are samples, counted from 0.
+service LogicService {
+  // WatchLogic sends the state at once and after every change. It ends after
+  // some minutes; open it again.
+  rpc WatchLogic(WatchLogicRequest) returns (stream WatchLogicResponse);
+  rpc CaptureLogic(CaptureLogicRequest) returns (CaptureLogicResponse);
+  // StopLogic ends a capture; what is there already stays.
+  rpc StopLogic(StopLogicRequest) returns (StopLogicResponse);
+  // GetLogicWaves draws a part of a capture.
+  rpc GetLogicWaves(GetLogicWavesRequest) returns (GetLogicWavesResponse);
+  // GetLogicDecoding reads a protocol out of a capture.
+  rpc GetLogicDecoding(GetLogicDecodingRequest) returns (GetLogicDecodingResponse);
+}
+
+enum LogicEdge {
+  LOGIC_EDGE_UNSPECIFIED = 0;
+  LOGIC_EDGE_RISING = 1;
+  LOGIC_EDGE_FALLING = 2;
+  LOGIC_EDGE_EITHER = 3;
+}
+
+message LogicTrigger {
+  // Not set: the capture starts at once.
+  LogicEdge edge = 1;
+  uint32 channel = 2;
+}
+
+message LogicSettings {
+  // A bit for every channel, channel 0 in the lowest.
+  uint32 channels = 1;
+  // Samples per second.
+  uint32 rate = 2;
+  int64 length_us = 3;
+  LogicTrigger trigger = 4;
+  // Share of the capture that lies before the trigger, 0 to 0.9.
+  double before = 5;
+}
+
+// LogicActivity sums up a channel.
+message LogicActivity {
+  uint32 channel = 1;
+  // The level at the start.
+  bool high = 2;
+  uint32 edges = 3;
+  // The shortest pulse and the usual time between two rising edges, in
+  // samples; 0 without.
+  uint32 shortest = 4;
+  uint32 period = 5;
+}
+
+message LogicCapture {
+  uint32 number = 1;
+  google.protobuf.Timestamp at = 2;
+  LogicSettings settings = 3;
+  uint32 samples = 4;
+  // The sample with the trigger.
+  optional uint32 trigger = 5;
+  // The connection could not keep up, so the end is missing.
+  bool cut = 6;
+  repeated LogicActivity activity = 7;
+}
+
+enum LogicDoing {
+  LOGIC_DOING_UNSPECIFIED = 0;
+  LOGIC_DOING_NOTHING = 1;
+  LOGIC_DOING_WAITING = 2;
+  LOGIC_DOING_TAKING = 3;
+}
+
+message WatchLogicRequest {}
+
+message WatchLogicResponse {
+  DeviceState state = 1;
+  // Why the logic analyzer is away.
+  string problem = 2;
+  LogicSettings settings = 3;
+  LogicDoing doing = 4;
+  // How much of the running capture is there, from 0 to 1.
+  double taken = 5;
+  // Why the last capture failed.
+  string failure = 6;
+  // Set only if there is a new one.
+  LogicCapture capture = 7;
+  // In the first answer only: what can be chosen.
+  repeated uint32 rates = 8;
+  uint32 most_samples = 9;
+}
+
+message CaptureLogicRequest {
+  LogicSettings settings = 1;
+}
+
+message CaptureLogicResponse {}
+
+message StopLogicRequest {}
+
+message StopLogicResponse {}
+
+message GetLogicWavesRequest {
+  uint32 capture = 1;
+  uint32 from = 2;
+  uint32 to = 3;
+  // Into how many strips to divide it, up to 4096.
+  uint32 columns = 4;
+}
+
+// Two bytes for every strip, the low one first, with a bit for every channel
+// that was low or high in it. Both means that it changed.
+message GetLogicWavesResponse {
+  bytes low = 1;
+  bytes high = 2;
+}
+
+enum LogicParity {
+  LOGIC_PARITY_UNSPECIFIED = 0;
+  LOGIC_PARITY_EVEN = 1;
+  LOGIC_PARITY_ODD = 2;
+}
+
+message LogicUart {
+  uint32 channel = 1;
+  // 0 finds it out.
+  double baud = 2;
+  // 5 to 9.
+  uint32 bits = 3;
+  // Not set: none.
+  LogicParity parity = 4;
+  // The line rests at low level.
+  bool invert = 5;
+}
+
+message LogicI2c {
+  uint32 clock = 1;
+  uint32 data = 2;
+}
+
+message LogicSpi {
+  uint32 clock = 1;
+  // MOSI, the data from the controller.
+  optional uint32 out = 2;
+  // MISO, the data to it.
+  optional uint32 in = 3;
+  // Chip select.
+  optional uint32 select = 4;
+  bool select_high = 5;
+  // 0 to 3.
+  uint32 mode = 6;
+  // 1 to 32.
+  uint32 bits = 7;
+  bool lsb_first = 8;
+}
+
+message GetLogicDecodingRequest {
+  uint32 capture = 1;
+  oneof protocol {
+    LogicUart uart = 2;
+    LogicI2c i2c = 3;
+    LogicSpi spi = 4;
+  }
+  // Pulses shorter than this are left out.
+  uint32 glitch_ns = 5;
+}
+
+message LogicWord {
+  uint32 start = 1;
+  uint32 end = 2;
+  uint32 value = 3;
+  // Nobody acknowledged it (I²C).
+  bool refused = 4;
+  // What is wrong with it.
+  string problem = 5;
+}
+
+message LogicMessage {
+  uint32 start = 1;
+  uint32 end = 2;
+  // Of an I²C transfer the first word is the address with the direction.
+  repeated LogicWord words = 3;
+  // The other line of SPI.
+  repeated LogicWord words_in = 4;
+  // It began without a stop before it (I²C).
+  bool repeated = 5;
+  // The capture ended before it did.
+  bool open = 6;
+}
+
+message GetLogicDecodingResponse {
+  repeated LogicMessage messages = 1;
+  // The speed of a UART.
+  double baud = 2;
+  // There are more messages than fit into an answer.
+  bool more = 3;
+}
