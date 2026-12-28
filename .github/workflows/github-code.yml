@@ -1,0 +1,47 @@
+# Brings the code to GitHub: the main branch and the tags, nothing else. A push mirror of
+# Gitea would take every branch along, also one that nobody has looked at yet.
+#
+# It lies here because the other workflows do. GitHub reads it too and skips it: no GH_REPO there.
+#
+# It never forces: if somebody merged on GitHub, the run fails and says so.
+#
+#   Variable  GH_REPO           <owner>/<repo> on GitHub; without it nothing happens here
+#   Secret    GH_RELEASE_TOKEN  fine-grained, "Contents: read and write" on GH_REPO
+name: github-code
+
+on:
+  push:
+    branches: [master]
+    tags: ['**']
+  workflow_dispatch:
+
+concurrency:
+  group: github-code
+  cancel-in-progress: false
+
+jobs:
+  push:
+    name: Code on GitHub
+    if: vars.GH_REPO != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: master
+          fetch-depth: 0
+      - name: Push the main branch and the tags
+        env:
+          GH_REPO: ${{ vars.GH_REPO }}
+          GH_TOKEN: ${{ secrets.GH_RELEASE_TOKEN }}
+        run: |
+          # The checkout makes an annotated tag a plain one.
+          git fetch --quiet --force origin 'refs/tags/*:refs/tags/*'
+          # Not as an argument, where every process could read it.
+          export GIT_TERMINAL_PROMPT=0 GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0=http.https://github.com/.extraheader
+          export GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          push() {
+            git push "https://github.com/$GH_REPO.git" refs/remotes/origin/master:refs/heads/master 'refs/tags/*:refs/tags/*'
+          }
+          # Once more, for the release may bring the same tag at the same moment.
+          push || { sleep 10; push; }
